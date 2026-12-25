@@ -128,7 +128,7 @@ export const LoginPage = () => {
                   ENTERPRISE SOC
                 </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+              <p className="text-xs text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-400 font-medium">
                 Unified Autonomous Cyber Operations & Telemetry
               </p>
             </div>
@@ -149,29 +149,29 @@ export const LoginPage = () => {
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-8">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-400 leading-relaxed mb-8">
             Correlate ingress packets, track nation-state threat vectors in 3D cartography, and orchestrate zero-touch SOAR containment across 4,800+ endpoints.
           </p>
 
           {/* Mini Security Metrics Live Preview */}
           <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white/60 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] backdrop-blur-md shadow-2xl">
             <div className="p-2">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">SCORE</span>
-              <span className="text-xl font-extrabold text-blue-600 dark:text-blue-400 font-mono">94/100</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider block">SCORE</span>
+              <span className="text-xl font-extrabold text-blue-600 dark:text-blue-600 dark:text-blue-600 dark:text-blue-600 dark:text-blue-400 font-mono">94/100</span>
             </div>
-            <div className="p-2 border-x border-slate-200 dark:border-white/10">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">MITIGATED</span>
-              <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">17,483</span>
+            <div className="p-2 border-x border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-white/10">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider block">MITIGATED</span>
+              <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-600 dark:text-emerald-600 dark:text-emerald-600 dark:text-emerald-400 font-mono">17,483</span>
             </div>
             <div className="p-2">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">TELEMETRY</span>
-              <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">24h LIVE</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider block">TELEMETRY</span>
+              <span className="text-xl font-extrabold text-amber-600 dark:text-amber-600 dark:text-amber-600 dark:text-amber-600 dark:text-amber-400 font-mono">24h LIVE</span>
             </div>
           </div>
         </div>
 
         {/* BOTTOM FOOTER BADGES */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500 font-mono pt-4 border-t border-slate-200 dark:border-slate-800/80">
+        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500 font-mono pt-4 border-t border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-slate-800/80">
           <span>ISO 27001 • SOC2 TYPE II CERTIFIED</span>
           <span>BUILD: v4.8.2-SEC</span>
         </div>
@@ -338,7 +338,7 @@ export const LoginPage = () => {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-slate-200 dark:border-slate-700/80" />
               </div>
-              <span className="relative px-3 bg-white dark:bg-[#1A1E27] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <span className="relative px-3 bg-white dark:bg-[#1A1E27] text-[11px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 or continue with
               </span>
             </div>
