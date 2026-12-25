@@ -91,21 +91,21 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 dark:from-white dark:via-slate-100 dark:to-blue-300 bg-clip-text text-transparent">
+                  <span className="text-base sm:text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 dark:from-white dark:via-slate-100 dark:to-blue-300 bg-clip-text text-transparent">
                     TheThirdEYE
                   </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 uppercase tracking-wide">
+                  <span className="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 uppercase tracking-wide">
                     SOC
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium -mt-0.5">
+                <span className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 font-medium -mt-0.5">
                   Cyber Operations Core
                 </span>
               </div>
             </div>
 
             {/* Nav Tabs */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden xl:flex items-center gap-1">
               {navTabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -141,7 +141,7 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
           </div>
 
           {/* RIGHT: Live Pulse, Theme Toggle, Notification Bell, User Avatar */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             
             {/* Live Telemetry Pulse / Mode Toggle */}
             <ModeToggle />
@@ -173,7 +173,7 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
 
               {/* Notifications Dropdown */}
               {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#1A1E27] rounded-2xl shadow-2xl border border-slate-200/90 dark:border-white/[0.08] py-3 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
+                <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white dark:bg-[#1A1E27] rounded-2xl shadow-2xl border border-slate-200/90 dark:border-white/[0.08] py-3 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
                   <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider">
@@ -323,7 +323,7 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
         </div>
 
         {/* Mobile Sub-Navigation */}
-        <div className="flex md:hidden overflow-x-auto py-2 border-t border-slate-100 dark:border-slate-800 gap-1 custom-scrollbar">
+        <div className="flex xl:hidden overflow-x-auto py-2 border-t border-slate-100 dark:border-slate-800 gap-1 custom-scrollbar">
           {navTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (

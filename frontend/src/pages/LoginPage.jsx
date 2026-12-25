@@ -97,7 +97,7 @@ export const LoginPage = () => {
       </div>
 
       {/* LEFT HALF: BRANDED HIGH-TECH CYBER PANEL */}
-      <div className="lg:w-1/2 relative bg-gradient-to-br from-blue-50/50 via-white to-slate-50 dark:from-slate-900 dark:via-[#0B1120] dark:to-[#070A12] text-slate-900 dark:text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
+      <div className="lg:w-1/2 relative bg-gradient-to-br from-blue-50/50 via-white to-slate-50 dark:from-slate-900 dark:via-[#0B1120] dark:to-[#070A12] text-slate-900 dark:text-white p-5 pr-16 lg:p-10 xl:p-16 flex flex-col justify-between overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
         
         {/* Animated Background Cyber Mesh & Blobs */}
         <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none animate-blob-float" />
@@ -121,14 +121,14 @@ export const LoginPage = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-2xl font-black tracking-tight bg-gradient-to-r from-blue-900 via-blue-800 to-blue-600 dark:from-white dark:via-slate-100 dark:to-blue-200 bg-clip-text text-transparent">
+                <span className="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-blue-900 via-blue-800 to-blue-600 dark:from-white dark:via-slate-100 dark:to-blue-200 bg-clip-text text-transparent">
                   TheThirdEYE
                 </span>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-400/30 uppercase tracking-wider">
+                <span className="hidden sm:inline text-[10px] font-extrabold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-400/30 uppercase tracking-wider">
                   ENTERPRISE SOC
                 </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-400 font-medium">
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                 Unified Autonomous Cyber Operations & Telemetry
               </p>
             </div>
@@ -136,7 +136,7 @@ export const LoginPage = () => {
         </div>
 
         {/* MIDDLE HERO CONTENT */}
-        <div className="relative z-10 my-12 max-w-lg">
+        <div className="hidden lg:block relative z-10 my-12 max-w-lg">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-6 shadow-glow-blue backdrop-blur-md">
             <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
             <span>GLOBAL THREAT MATRIX ONLINE • 99.99% DEFENSE RATIO</span>
@@ -149,29 +149,29 @@ export const LoginPage = () => {
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-600 dark:text-slate-400 leading-relaxed mb-8">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-8">
             Correlate ingress packets, track nation-state threat vectors in 3D cartography, and orchestrate zero-touch SOAR containment across 4,800+ endpoints.
           </p>
 
           {/* Mini Security Metrics Live Preview */}
           <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white/60 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] backdrop-blur-md shadow-2xl">
             <div className="p-2">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider block">SCORE</span>
-              <span className="text-xl font-extrabold text-blue-600 dark:text-blue-600 dark:text-blue-600 dark:text-blue-600 dark:text-blue-400 font-mono">94/100</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">SCORE</span>
+              <span className="text-xl font-extrabold text-blue-600 dark:text-blue-400 font-mono">94/100</span>
             </div>
-            <div className="p-2 border-x border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-white/10">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider block">MITIGATED</span>
-              <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-600 dark:text-emerald-600 dark:text-emerald-600 dark:text-emerald-400 font-mono">17,483</span>
+            <div className="p-2 border-x border-slate-200 dark:border-white/10">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">MITIGATED</span>
+              <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">17,483</span>
             </div>
             <div className="p-2">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider block">TELEMETRY</span>
-              <span className="text-xl font-extrabold text-amber-600 dark:text-amber-600 dark:text-amber-600 dark:text-amber-600 dark:text-amber-400 font-mono">24h LIVE</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">TELEMETRY</span>
+              <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">24h LIVE</span>
             </div>
           </div>
         </div>
 
         {/* BOTTOM FOOTER BADGES */}
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500 font-mono pt-4 border-t border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-slate-200 dark:border-slate-800/80">
+        <div className="relative z-10 hidden lg:flex items-center justify-between text-xs text-slate-500 font-mono pt-4 border-t border-slate-200 dark:border-slate-800/80">
           <span>ISO 27001 • SOC2 TYPE II CERTIFIED</span>
           <span>BUILD: v4.8.2-SEC</span>
         </div>
@@ -179,13 +179,13 @@ export const LoginPage = () => {
       </div>
 
       {/* RIGHT HALF: CENTERED GLASSMORPHIС AUTH CARD */}
-      <div className="lg:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16 relative">
+      <div className="lg:w-1/2 flex items-center justify-center flex-1 p-4 sm:p-10 xl:p-16 relative">
         
         {/* Subtle background ambient mesh */}
         <div className="w-full max-w-md relative z-10">
           
           {/* Glassmorphic Form Container */}
-          <div className="bg-white dark:bg-[#1A1E27] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] p-8 sm:p-10 shadow-2xl dark:shadow-card-dark backdrop-blur-xl transition-all duration-300">
+          <div className="bg-white dark:bg-[#1A1E27] rounded-3xl border border-slate-200/90 dark:border-white/[0.08] p-5 sm:p-9 shadow-lg dark:shadow-card-dark backdrop-blur-xl transition-all duration-300">
             
             {/* Header */}
             <div className="mb-6">
@@ -194,8 +194,8 @@ export const LoginPage = () => {
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                 {isSignUp
-                  ? "Provision your security clearance credentials to access TheThirdEYE."
-                  : "Enter your verified security analyst credentials to access the console."}
+                  ? "Create an account to access the security console."
+                  : "Sign in to your security console."}
               </p>
             </div>
 
@@ -212,17 +212,17 @@ export const LoginPage = () => {
               {/* Full Name (Sign Up only) */}
               {isSignUp && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
+                  <label htmlFor="auth-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
                     Full Name & Title
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
-                      type="text"
+                      id="auth-name" autoComplete="name" type="text"
                       placeholder="e.g. DarkTheUnk"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
+                      className={`w-full pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
                         errors.fullName
                           ? "border-rose-500 bg-rose-50/20"
                           : "border-slate-200 dark:border-slate-700"
@@ -239,17 +239,17 @@ export const LoginPage = () => {
 
               {/* Email Address */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
+                <label htmlFor="auth-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
                   Security Email
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="email"
+                    id="auth-email" autoComplete="email" type="email"
                     placeholder="Enter your security email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all font-mono ${
+                    className={`w-full pl-10 pr-4 py-2.5 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all font-mono ${
                       errors.email
                         ? "border-rose-500 bg-rose-50/20"
                         : "border-slate-200 dark:border-slate-700"
@@ -266,7 +266,7 @@ export const LoginPage = () => {
               {/* Password */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+                  <label htmlFor="auth-password" className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                     Password
                   </label>
                   {!isSignUp && (
@@ -285,11 +285,11 @@ export const LoginPage = () => {
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type={showPassword ? "text" : "password"}
+                    id="auth-password" autoComplete={isSignUp ? "new-password" : "current-password"} type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className={`w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all font-mono ${
+                    className={`w-full pl-10 pr-10 py-2.5 text-base sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all font-mono ${
                       errors.password
                         ? "border-rose-500 bg-rose-50/20"
                         : "border-slate-200 dark:border-slate-700"
@@ -329,7 +329,9 @@ export const LoginPage = () => {
                 </div>
               )}
 
-              {/* Primary Submit Button */}
+              <Button type="submit" className="w-full" isLoading={isLoading} icon={<ArrowRight className="w-4 h-4" />} iconPosition="right">
+                {isSignUp ? "Create account" : "Sign in"}
+              </Button>
 
             </form>
 
@@ -338,13 +340,13 @@ export const LoginPage = () => {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-slate-200 dark:border-slate-700/80" />
               </div>
-              <span className="relative px-3 bg-white dark:bg-[#1A1E27] text-[11px] font-bold text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <span className="relative px-3 bg-white dark:bg-[#1A1E27] text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 or continue with
               </span>
             </div>
 
             {/* OAuth Buttons (Google + GitHub) */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => handleOAuth("google")}

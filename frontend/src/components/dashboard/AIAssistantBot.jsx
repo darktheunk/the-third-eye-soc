@@ -87,10 +87,10 @@ export function AIAssistantBot() {
 
   return (
     <div 
-      className={`fixed z-50 flex flex-col bg-white dark:bg-[#1A1E27] shadow-2xl dark:shadow-blue-900/10 border border-slate-200 dark:border-slate-800 transition-all duration-300 ease-in-out ${
+      className={`fixed z-50 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-[#1A1E27] shadow-2xl dark:shadow-blue-900/10 border border-slate-200 dark:border-slate-800 transition-all duration-300 ease-in-out ${
         isExpanded 
           ? "bottom-4 right-4 w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] sm:w-[600px] sm:h-[800px] rounded-2xl" 
-          : "bottom-6 right-6 w-[350px] h-[500px] rounded-2xl"
+          : "bottom-4 right-4 w-[350px] h-[500px] rounded-2xl"
       }`}
     >
       {/* Header */}
