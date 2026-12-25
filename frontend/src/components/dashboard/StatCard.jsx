@@ -23,7 +23,7 @@ export const StatCard = ({ stat, isLoading, onClick }) => {
         {stat.displayValue}
       </span>
       <span className="text-xs text-slate-500 dark:text-slate-400">
-        {stat.trend === "Live" ? (stat.id === "security_score" ? "Based on alert severity" : stat.trendLabel) : [stat.trend, stat.trendLabel].join(" ")}
+        {stat.trendLabel}
       </span>
     </Element>
   );

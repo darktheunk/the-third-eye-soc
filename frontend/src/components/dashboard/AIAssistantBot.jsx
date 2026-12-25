@@ -80,7 +80,6 @@ export function AIAssistantBot() {
         aria-label="Open AI Assistant"
       >
         <Bot className="w-6 h-6" />
-        <span className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 border-2 border-white dark:border-[#0B0E14] rounded-full animate-pulse" />
       </button>
     );
   }
@@ -102,8 +101,6 @@ export function AIAssistantBot() {
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">SOC AI Analyst</h3>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">System Online</span>
             </div>
           </div>
         </div>

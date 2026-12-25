@@ -29,11 +29,11 @@ const CustomThreatTooltip = ({ active, payload }) => {
           <span className="text-xl font-bold font-mono text-blue-400 tabular-nums">
             {dataPoint.threats}
           </span>
-          <span className="text-slate-400 text-[11px]">total threats</span>
+          <span className="text-slate-400 text-[11px]">alerts</span>
         </div>
         <div className="mt-1.5 pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10.5px] text-slate-400 gap-3 font-mono">
-          <span>Auto-Blocked: <strong className="text-emerald-400">{dataPoint.blocked}</strong></span>
-          <span>Escalated: <strong className="text-rose-400">{dataPoint.incidents}</strong></span>
+          <span>Resolved: <strong className="text-emerald-400">{dataPoint.resolved}</strong></span>
+          <span>High or critical: <strong className="text-rose-400">{dataPoint.incidents}</strong></span>
         </div>
       </div>
     );
@@ -44,6 +44,9 @@ const CustomThreatTooltip = ({ active, payload }) => {
 const timeframes = [{ value: "24h", label: "24 Hours" }];
 
 export const ThreatTrendChart = ({ isLoading, data = [] }) => {
+  const total = data.reduce((sum, point) => sum + point.threats, 0);
+  const resolved = data.reduce((sum, point) => sum + point.resolved, 0);
+  const peak = data.reduce((best, point) => point.threats > (best?.threats ?? 0) ? point : best, null);
   const { isDark } = useTheme();
   const [selectedTimeframe, setSelectedTimeframe] = useState("24 Hours");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -66,7 +69,7 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
               Threat Trend
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Hourly volume analysis across ingress points
+              Loaded alerts by creation hour
             </p>
           </div>
         </div>
@@ -171,15 +174,15 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-glow-blue" />
-            <span className="font-semibold text-slate-700 dark:text-slate-200">Threat Ingress</span>
+            <span className="font-semibold text-slate-700 dark:text-slate-200">Alerts</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-glow-green" />
-            <span className="text-slate-600 dark:text-slate-300">Mitigated (95.4%)</span>
+            <span className="text-slate-600 dark:text-slate-300">Resolved {resolved} of {total}</span>
           </div>
         </div>
         <div className="text-[11px] font-mono text-slate-400">
-          Peak: <strong className="text-slate-700 dark:text-slate-200">710 @ 14:00</strong>
+          Peak: <strong className="text-slate-700 dark:text-slate-200">{peak ? `${peak.threats} at ${peak.time}` : "—"}</strong>
         </div>
       </div>
     </div>

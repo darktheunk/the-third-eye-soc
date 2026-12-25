@@ -34,7 +34,14 @@ const threatTypeColors = {
   Benign: "#94A3B8",
 };
 
-const dynamicSOCDestination = { coordinates: [78.9629, 20.5937] }; // India, default SOC
+
+function coordinates(evidence, side) {
+  const point = evidence?.[side + "_geo"];
+  const lat = point?.lat ?? evidence?.[side + "_lat"];
+  const lon = point?.lon ?? evidence?.[side + "_lon"];
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+    ? [lon, lat] : null;
+}
 
 export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
   // Dynamic Map Data Generation
@@ -44,85 +51,30 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
       return { dynamicAttackOrigins: [], dynamicAttackVectors: [] };
     }
 
-    const originsMap = {};
-    
-    const getColor = (type) => {
-      const t = (type || "").toLowerCase();
-      if (t.includes("benign")) return "#94A3B8";
-      if (t.includes("ransom")) return "#3B82F6";
-      if (t.includes("phish")) return "#EF4444";
-      if (t.includes("brute") || t.includes("c2") || t.includes("beaconing")) return "#F97316";
-      if (t.includes("ddos") || t.includes("flood")) return "#EAB308";
-      return "#10B981"; // malware/default
-    };
-
-
-    const MAJOR_ORIGINS = [
-      { country: "Russia", flag: "🇷🇺", coordinates: [37.6173, 55.7558], code: "RU", asn: "AS12389 Rostelecom" },
-      { country: "China", flag: "🇨🇳", coordinates: [116.4074, 39.9042], code: "CN", asn: "AS4134 Chinanet" },
-      { country: "United States", flag: "🇺🇸", coordinates: [-77.0369, 38.9072], code: "US", asn: "AS7922 Comcast" },
-      { country: "Brazil", flag: "🇧🇷", coordinates: [-47.9292, -15.7801], code: "BR", asn: "AS28573 Claro" },
-      { country: "Iran", flag: "🇮🇷", coordinates: [51.3890, 35.6892], code: "IR", asn: "AS12880 ITC" },
-      { country: "North Korea", flag: "🇰🇵", coordinates: [125.7625, 39.0392], code: "KP", asn: "AS131279 Ryugyong" },
-      { country: "Germany", flag: "🇩🇪", coordinates: [13.4050, 52.5200], code: "DE", asn: "AS3320 DTAG" },
-      { country: "Vietnam", flag: "🇻🇳", coordinates: [105.8342, 21.0278], code: "VN", asn: "AS45899 VNPT" },
-      { country: "Nigeria", flag: "🇳🇬", coordinates: [3.3792, 6.5244], code: "NG", asn: "AS36873 Globacom" },
-      { country: "Ukraine", flag: "🇺🇦", coordinates: [30.5238, 50.4501], code: "UA", asn: "AS15895 Kyivstar" },
-      { country: "South Korea", flag: "🇰🇷", coordinates: [126.9780, 37.5665], code: "KR", asn: "AS4766 Korea Telecom" },
-      { country: "Japan", flag: "🇯🇵", coordinates: [139.6917, 35.6895], code: "JP", asn: "AS2516 KDDI" },
-      { country: "United Kingdom", flag: "🇬🇧", coordinates: [-0.1276, 51.5074], code: "GB", asn: "AS2856 BT" },
-      { country: "Netherlands", flag: "🇳🇱", coordinates: [4.9041, 52.3676], code: "NL", asn: "AS1136 KPN" },
-      { country: "Singapore", flag: "🇸🇬", coordinates: [103.8198, 1.3521], code: "SG", asn: "AS7473 SingTel" },
-    ];
-
-    alerts.forEach((alert) => {
-      // Deterministic pseudo-random location based on source IP string
-      let hash = 0;
-      const ip = alert.source || "0.0.0.0";
-      for (let i = 0; i < ip.length; i++) {
-        hash = (hash << 5) - hash + ip.charCodeAt(i);
-        hash |= 0;
+    const sources = new Map();
+    const dynamicAttackVectors = [];
+    for (const item of alerts) {
+      const evidence = item.raw.evidence;
+      const origin = coordinates(evidence, "source");
+      const target = coordinates(evidence, "target");
+      const color = threatTypeColors[item.attackType] || "#64748b";
+      const ip = item.source;
+      if (!sources.has(ip)) {
+        sources.set(ip, {
+          code: ip, country: ip, flag: "", count: 0, color, coordinates: origin,
+          threatType: item.attackType, lastSeen: item.timestamp, status: item.status,
+          topAsn: evidence?.source_asn ?? "Unavailable", recentIoc: ip,
+        });
       }
-      
-      const originIndex = Math.abs(hash) % MAJOR_ORIGINS.length;
-      const origin = MAJOR_ORIGINS[originIndex];
-      const originKey = `${origin.code}`;
-
-      if (!originsMap[originKey]) {
-        originsMap[originKey] = {
-          country: origin.country,
-          code: origin.code,
-          flag: origin.flag,
-          count: 0,
-          threatType: alert.attackType,
-          color: getColor(alert.attackType),
-          coordinates: origin.coordinates,
-          topAsn: origin.asn,
-          recentIoc: ip,
-        };
+      const source = sources.get(ip);
+      source.count++;
+      if (origin && target) {
+        dynamicAttackVectors.push({ id: item.id, originCoords: origin, destCoords: target, color, threatType: item.attackType });
       }
-      originsMap[originKey].count += 1;
-    });
-
-    const origins = Object.values(originsMap).sort((a, b) => b.count - a.count);
-    const total = alerts.length;
-    origins.forEach((o) => (o.percentage = ((o.count / total) * 100).toFixed(1)));
-
-    // Generate exactly one trajectory vector per origin country
-    const uniqueVectors = origins.map((origin) => ({
-      id: origin.code,
-      originName: origin.country,
-      originCoords: origin.coordinates,
-      destCoords: dynamicSOCDestination.coordinates,
-      threatType: origin.threatType,
-      severity: "high", // proxy severity
-      color: origin.color,
-      ip: origin.recentIoc,
-      target: "SOC HQ",
-      speed: "live",
-    }));
-
-    return { dynamicAttackOrigins: origins.slice(0, 15), dynamicAttackVectors: uniqueVectors }; 
+    }
+    const dynamicAttackOrigins = [...sources.values()].sort((a, b) => b.count - a.count);
+    for (const source of dynamicAttackOrigins) source.percentage = source.count / alerts.length * 100;
+    return { dynamicAttackOrigins, dynamicAttackVectors };
   }, [alerts]);
 
   // Pan & Zoom state
@@ -210,13 +162,8 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
   }, [isGlobeView, globeRotation]);
 
   // Projected 2D screen positions
-  const projectedDestination = useMemo(() => {
-    const coords = projection(dynamicSOCDestination.coordinates);
-    return coords ? { x: coords[0], y: coords[1] } : { x: SVG_WIDTH / 2, y: SVG_HEIGHT / 2 };
-  }, [projection]);
-
   const projectedOrigins = useMemo(() => {
-    return dynamicAttackOrigins.map((orig) => {
+    return dynamicAttackOrigins.filter(orig => orig.coordinates).map((orig) => {
       const coords = projection(orig.coordinates);
       return {
         ...orig,
@@ -351,19 +298,11 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-slate-900 dark:text-[#E4E6EB] leading-none">
-                Global Threat Activity
+                Alert sources
               </h2>
-              {/* LIVE ACTIVE COUNTER BADGE WITH PULSING GREEN DOT */}
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 text-[10.5px] font-bold shadow-xs">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span>Live • 182 active</span>
-              </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Cartographic interception coordinates & ballistic trajectory tracking
+              {projectedOrigins.length} of {dynamicAttackOrigins.length} sources have reported coordinates
             </p>
           </div>
         </div>
@@ -576,7 +515,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
             </g>
           )}
 
-          {/* 4. TOP ATTACK ORIGIN NODES (Interactive onClick & onHover) */}
+          {/* 4. TOP SOURCE IPs NODES (Interactive onClick & onHover) */}
           <g className="attack-origin-nodes">
             {projectedOrigins.map((orig) => {
               if (!orig.visible) return null;
@@ -595,11 +534,10 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
                       title: `${orig.flag} ${orig.country}`,
                       count: orig.count,
                       threatType: orig.threatType,
-                      lastSeen: "4 sec ago",
+                      lastSeen: orig.lastSeen,
                       asn: orig.topAsn,
                       ioc: orig.recentIoc,
-                      severity: "Critical",
-                      status: "Edge Throttled",
+                      status: orig.status,
                     });
                   }}
                   onMouseEnter={() => setHoveredOrigin(orig)}
@@ -649,80 +587,9 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
             })}
           </g>
 
-          {/* 5. CENTRAL SOC DEFENSE HUB (India Core Hub) */}
-          <g
-            className="defense-soc-core cursor-pointer interactive-node"
-            transform={`translate(${projectedDestination.x}, ${projectedDestination.y})`}
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedNodeDetails({
-                type: "destination",
-                title: "🇮🇳 Global Defense Core (India HQ)",
-                count: 17483,
-                threatType: "Multi-vector Shield",
-                lastSeen: "Real-time Stream",
-                asn: "AS24940 (Autonomous Perimeter)",
-                ioc: "Core Ingress Gateway",
-                severity: "Optimal",
-                status: "Defending (99.99% Blocked)",
-              });
-            }}
-          >
-            {/* Radar Wave Ping Ring */}
-            <circle
-              r="24"
-              fill="none"
-              stroke="#38BDF8"
-              strokeWidth="1.2"
-              className="pulse-target-ring"
-            />
-            <circle
-              r="15"
-              fill="none"
-              stroke="#3B82F6"
-              strokeWidth="1.5"
-              strokeDasharray="4 3"
-            />
-
-            {/* Radar beam animation */}
-            <g className="animate-radar-sweep origin-center">
-              <line x1="0" y1="0" x2="30" y2="0" stroke="#60A5FA" strokeWidth="1.8" opacity="0.8" />
-              <circle cx="30" cy="0" r="1.8" fill="#93C5FD" />
-            </g>
-
-            {/* Shield Core */}
-            <circle r="9" fill="#1D4ED8" fillOpacity="0.7" filter="url(#hubGlow)" />
-            <circle r="5" fill="#60A5FA" stroke="#FFFFFF" strokeWidth="2" />
-
-            {/* Label Badge */}
-            <g transform="translate(0, 20)">
-              <rect
-                x="-44"
-                y="0"
-                width="88"
-                height="17"
-                rx="4"
-                fill="#0F172A"
-                stroke="#3B82F6"
-                strokeWidth="1"
-                className="drop-shadow-lg"
-              />
-              <text
-                x="0"
-                y="12"
-                fill="#F8FAFC"
-                fontSize="8.5"
-                fontWeight="800"
-                textAnchor="middle"
-                fontFamily="Inter, sans-serif"
-              >
-                SOC CORE 🇮🇳
-              </text>
-            </g>
-          </g>
         </svg>
 
-        {/* COLLAPSIBLE TOP ATTACK ORIGIN OVERLAY CARD (Top-Right) */}
+        {/* COLLAPSIBLE TOP SOURCE IPs OVERLAY CARD (Top-Right) */}
         <div
           className={`absolute top-3 right-3 z-20 bg-white/90 dark:bg-[#12151C]/90 backdrop-blur-md rounded-xl border border-slate-200 dark:border-slate-800/90 p-3 shadow-2xl transition-all duration-200 pointer-events-auto ${
             isTopOriginsCollapsed ? "w-44" : "w-56 sm:w-64"
@@ -730,7 +597,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
         >
           <div className="flex items-center justify-between pb-1.5 border-b border-slate-200 dark:border-slate-800">
             <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Zap className="w-3 h-3 text-amber-400" /> TOP ATTACK ORIGIN
+              <Zap className="w-3 h-3 text-amber-400" /> TOP SOURCE IPs
             </span>
             <Tooltip content={isTopOriginsCollapsed ? "Expand panel" : "Collapse panel"} position="left">
               <button
@@ -748,8 +615,8 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
           </div>
 
           {!isTopOriginsCollapsed && (
-            <div className="space-y-1.5 mt-2">
-              {dynamicAttackOrigins.map((item) => (
+            <div className="space-y-1.5 mt-2 max-h-48 overflow-auto">
+              {dynamicAttackOrigins.slice(0, 8).map((item) => (
                 <div
                   key={item.code}
                   onMouseEnter={() => setHoveredOrigin(item)}
@@ -760,11 +627,10 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
                       title: `${item.flag} ${item.country}`,
                       count: item.count,
                       threatType: item.threatType,
-                      lastSeen: "Just now",
+                      lastSeen: item.lastSeen,
                       asn: item.topAsn,
                       ioc: item.recentIoc,
-                      severity: "Critical",
-                      status: "Edge Ingress",
+                      status: item.status,
                     });
                   }}
                   className={`flex items-center justify-between py-1 px-1.5 rounded-lg transition-colors cursor-pointer text-xs ${
@@ -775,14 +641,14 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-sm">{item.flag}</span>
-                    <span className="font-medium truncate max-w-[95px]">{item.country}</span>
+                    <span className="font-medium truncate max-w-[130px]">{item.country}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-10 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden hidden sm:block">
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{
-                          width: `${item.percentage * 2}%`,
+                          width: `${item.percentage}%`,
                           backgroundColor: item.color,
                         }}
                       />
@@ -868,7 +734,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
             <div className="flex items-center gap-2 font-bold mb-1">
               <span>{hoveredOrigin.flag}</span>
               <span>{hoveredOrigin.country}</span>
-              <span className="font-mono text-amber-400">({hoveredOrigin.count.toLocaleString()} attacks)</span>
+              <span className="font-mono text-amber-400">({hoveredOrigin.count.toLocaleString()} alerts)</span>
             </div>
             <p className="text-[10px] text-slate-400 font-mono">Click dot for full forensic intelligence</p>
           </div>
@@ -901,11 +767,11 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
 
             <div className="space-y-2 text-xs font-mono">
               <div className="flex justify-between text-slate-400">
-                <span>24h Ingress Volume:</span>
-                <strong className="text-white font-bold">{selectedNodeDetails.count.toLocaleString()} packets</strong>
+                <span>Loaded alerts:</span>
+                <strong className="text-white font-bold">{selectedNodeDetails.count.toLocaleString()}</strong>
               </div>
               <div className="flex justify-between text-slate-400">
-                <span>Threat Payload:</span>
+                <span>Latest type:</span>
                 <strong className="text-amber-400">{selectedNodeDetails.threatType}</strong>
               </div>
               <div className="flex justify-between text-slate-400">
@@ -929,46 +795,17 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
               >
                 Dismiss
               </button>
-              <button
-                onClick={() => setSelectedNodeDetails(null)}
-                className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition-colors"
-              >
-                Isolate Vector
-              </button>
             </div>
           </div>
         )}
 
       </div>
 
-      {/* FOOTER THREAT LEGEND BAR */}
+      {/* Map coverage */}
       <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#12151C] border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
-        <div className="flex items-center gap-4 flex-wrap">
-          <span className="text-[11px] font-bold text-slate-400 uppercase">Threat Legend:</span>
-          <span className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-[#94A3B8] shadow-xs" /> Benign (Slate)
-          </span>
-          <span className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-[#3B82F6] shadow-xs" /> Ransomware (Blue)
-          </span>
-          <span className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-[#EF4444] shadow-xs" /> Phishing (Red)
-          </span>
-          <span className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-[#F97316] shadow-xs" /> Brute Force (Orange)
-          </span>
-          <span className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-[#EAB308] shadow-xs" /> DDoS (Yellow)
-          </span>
-          <span className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-[#10B981] shadow-xs" /> Malware (Green)
-          </span>
-        </div>
-        <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-          <span>Projection: {isGlobeView ? "Orthographic Globe" : "Natural Earth (WGS84)"}</span>
-          <span>•</span>
-          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Active Shielding</span>
-        </div>
+        {alerts.length === 0 ? "No alerts loaded" : projectedOrigins.length === 0
+          ? "Location data unavailable. Sources are listed by IP."
+          : `${dynamicAttackVectors.length} alerts include both source and target coordinates.`}
       </div>
     </div>
   );

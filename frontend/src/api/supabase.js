@@ -39,11 +39,18 @@ export async function supabaseRequest(path, { useSession = true, ...options } = 
   return response.status === 204 ? null : response.json();
 }
 
-export const fetchAlerts = () =>
-  supabaseRequest("/rest/v1/threat_alerts?select=*&order=created_at.desc&limit=250");
+export const alertLimit = 250;
 
-export const fetchBotMetrics = () =>
-  supabaseRequest("/rest/v1/bot_metrics?select=*&order=last_heartbeat.desc");
+export function fetchAlerts(hours, signal) {
+  const query = new URLSearchParams({
+    select: "*", order: "created_at.desc,alert_id.desc", limit: String(alertLimit),
+  });
+  if (hours) query.set("created_at", "gte." + new Date(Date.now() - hours * 3600000).toISOString());
+  return supabaseRequest("/rest/v1/threat_alerts?" + query, { signal });
+}
+
+export const fetchBotMetrics = signal =>
+  supabaseRequest("/rest/v1/bot_metrics?select=*&order=last_heartbeat.desc", { signal });
 
 export async function signInWithPassword(email, password) {
   return supabaseRequest("/auth/v1/token?grant_type=password", {

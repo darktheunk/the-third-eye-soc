@@ -60,17 +60,17 @@ export const ThreatDistributionChart = ({ isLoading, data = [], total = 0 }) => 
               Threat Distribution
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Categorical breakdown of intercepted vectors
+              Loaded alerts by attack type
             </p>
           </div>
         </div>
 
         <span className="text-[11px] font-bold text-slate-400 font-mono">
-          30-DAY WINDOW
+          {data.length} types
         </span>
       </div>
 
-      {/* DONUT CHART WITH CENTERED TOTAL (18,472) */}
+      {/* DONUT CHART WITH CENTERED TOTAL */}
       <div className="relative w-full h-44 flex items-center justify-center my-1">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -108,7 +108,7 @@ export const ThreatDistributionChart = ({ isLoading, data = [], total = 0 }) => 
             {total.toLocaleString()}
           </span>
           <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
-            Total Threats
+            Total alerts
           </span>
         </div>
       </div>

@@ -11,9 +11,14 @@ import { useAuth } from "../../context/AuthContext";
 import { ThemeToggle } from "./ThemeToggle";
 import { ModeToggle } from "./ModeToggle";
 import { Tooltip } from "../common/Tooltip";
-import { navTabs } from "../../data/mockData";
+const navTabs = [
+  { id: "overview", label: "Overview" },
+  { id: "threat-feed", label: "Threat Feed" },
+  { id: "incidents", label: "Incidents" },
+  { id: "system-status", label: "AI Architecture" },
+];
 
-export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
+export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0, alerts }) => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
 
@@ -22,33 +27,15 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
-  const [notifications, setNotifications] = useState([
-    {
-      id: "n-1",
-      title: "Critical Ransomware Alarm",
-      description: "Automated isolation initiated for SERVER-01",
-      time: "2m ago",
-      type: "critical",
-    },
-    {
-      id: "n-2",
-      title: "WAF Rule Triggered",
-      description: "Over 4,000 requests throttled from AS49505",
-      time: "14m ago",
-      type: "warning",
-    },
-    {
-      id: "n-3",
-      title: "Daily Security Briefing Ready",
-      description: "AI Summary report for Jul 31, 2026 compiled",
-      time: "1h ago",
-      type: "info",
-    },
-  ]);
-
-  const clearNotification = (id) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
+  const [dismissed, setDismissed] = useState([]);
+  const notifications = (alerts ?? []).filter(item => !dismissed.includes(item.id)).map(item => ({
+    id: item.id,
+    title: item.title,
+    description: [item.severity, item.source, item.status].join(" · "),
+    time: item.timestamp,
+    type: item.severity === "Critical" ? "critical" : item.severity === "High" ? "warning" : "info",
+  }));
+  const clearNotification = id => setDismissed(prev => [...prev, id]);
 
   const handleSignOut = async () => {
     if (!confirmSignOut) {
@@ -142,7 +129,7 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
                     }`}
                   >
                     <span>{tab.label}</span>
-                    { (tab.id === 'incidents' ? activeIncidents > 0 : tab.count !== undefined) && (
+                    { (tab.id === 'incidents' && activeIncidents > 0) && (
                       <span
                         className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                           isActive
@@ -150,7 +137,7 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
                             : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                         }`}
                       >
-                        {tab.id === 'incidents' ? activeIncidents : tab.count}
+                        {activeIncidents}
                       </span>
                     )}
                     {isActive && (
@@ -202,12 +189,12 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
                         Security Alerts
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400">
-                        {notifications.length} New
+                        {alerts ? notifications.length : "—"}
                       </span>
                     </div>
                     {notifications.length > 0 && (
                       <button
-                        onClick={() => setNotifications([])}
+                        onClick={() => setDismissed(alerts.map(item => item.id))}
                         className="text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold"
                       >
                         Clear all
@@ -219,7 +206,7 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
                     {notifications.length === 0 ? (
                       <div className="py-8 text-center text-slate-400 text-xs">
                         <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-500 mb-2 opacity-80" />
-                        No unread security alerts
+                        {alerts ? "No pending notifications" : "Alerts unavailable"}
                       </div>
                     ) : (
                       notifications.map((n) => (
@@ -324,13 +311,13 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
                 }`}
               >
                 <span>{tab.label}</span>
-                { (tab.id === 'incidents' ? activeIncidents > 0 : tab.count !== undefined) && (
+                { (tab.id === 'incidents' && activeIncidents > 0) && (
                   <span
                     className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                       isActive ? "bg-blue-600 text-white" : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                     }`}
                   >
-                    {tab.id === 'incidents' ? activeIncidents : tab.count}
+                    {activeIncidents}
                   </span>
                 )}
               </button>

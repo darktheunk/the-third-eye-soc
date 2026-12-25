@@ -4,7 +4,7 @@ import { getMode, switchMode } from "../../api/backend";
 
 export const ModeToggle = () => {
   const canOperate = useOperatorAccess();
-  const [mode, setMode] = useState("live");
+  const [mode, setMode] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -27,6 +27,8 @@ export const ModeToggle = () => {
   };
 
   const isLive = mode === "live";
+
+  if (!["live", "replay"].includes(mode)) return <span className="hidden lg:inline text-xs">Mode unavailable</span>;
 
   return (
     <button

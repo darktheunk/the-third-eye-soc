@@ -6,14 +6,13 @@ import {
   ChevronDown,
   Sparkles,
   ArrowUpRight,
-  Loader2
 } from "lucide-react";
 import { ChartSkeleton } from "../common/SkeletonLoader";
 
 const actionsFor = (insight) => [
   ...(insight.critical ? [{ id: "triage-critical", title: `Triage ${insight.critical} critical incident${insight.critical === 1 ? "" : "s"}`, priority: "Critical", details: "Review the open critical alerts and their evidence in the incident queue.", assignedTo: "SOC on-call", completed: false }] : []),
   ...(insight.active ? [{ id: "review-active", title: `Review ${insight.active} active alert${insight.active === 1 ? "" : "s"}`, priority: "High", details: "Validate source, destination, and bot confidence before containment.", assignedTo: "SOC analyst", completed: false }] : []),
-  { id: "verify-bots", title: "Verify deployed bot health", priority: "Medium", details: `${insight.healthyBots || 0} of ${insight.totalBots || 0} bots currently report HEALTHY status.`, assignedTo: "Platform team", completed: insight.totalBots > 0 && insight.healthyBots === insight.totalBots },
+  { id: "verify-bots", title: "Verify deployed bot health", priority: "Medium", details: insight.totalBots ? `${insight.healthyBots} of ${insight.totalBots} bots last reported healthy.` : "Bot metrics unavailable.", assignedTo: "Platform team", completed: false },
 ];
 
 export const SecurityInsightPanel = ({ isLoading, onActionToggle, insight = {} }) => {
@@ -25,7 +24,6 @@ export const SecurityInsightPanel = ({ isLoading, onActionToggle, insight = {} }
 const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
   const [actions, setActions] = useState(() => actionsFor(insight));
   const [expandedActionId, setExpandedActionId] = useState(null);
-  const [loadingActionId, setLoadingActionId] = useState(null);
 
   if (isLoading) {
     return <ChartSkeleton />;
@@ -34,27 +32,11 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
   const completedCount = actions.filter((a) => a.completed).length;
   const progressPercentage = actions.length ? Math.round((completedCount / actions.length) * 100) : 0;
 
-  const toggleActionComplete = async (id, e) => {
+  const toggleActionComplete = (id, e) => {
     e.stopPropagation();
-    setLoadingActionId(id);
-
-    // Simulate async mitigation action
-    // TODO: replace with actual SOAR playbook execution API
-    await new Promise((r) => setTimeout(r, 900));
-    setLoadingActionId(null);
-
-    setActions((prev) =>
-      prev.map((act) => {
-        if (act.id === id) {
-          const nextState = !act.completed;
-          if (onActionToggle) {
-            onActionToggle(act.title, nextState);
-          }
-          return { ...act, completed: nextState };
-        }
-        return act;
-      })
-    );
+    const action = actions.find(item => item.id === id);
+    onActionToggle?.(action.title, !action.completed);
+    setActions(actions.map(item => item.id === id ? { ...item, completed: !item.completed } : item));
   };
 
   const toggleExpand = (id) => {
@@ -80,14 +62,14 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
                 <span>Security Insight</span>
               </h2>
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Cognitive Threat Intelligence Engine
+                Based on loaded alerts
               </span>
             </div>
           </div>
 
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-indigo-100/80 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 shadow-xs">
             <Sparkles className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
-            LIVE TELEMETRY
+            SUMMARY
           </span>
         </div>
 
@@ -104,11 +86,11 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
         </div>
       </div>
 
-      {/* RECOMMENDED ACTIONS SECTION */}
+      {/* LOCAL CHECKLIST SECTION */}
       <div className="relative z-10">
         <div className="flex items-center justify-between text-xs mb-1.5">
           <span className="font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider text-[10.5px]">
-            RECOMMENDED ACTIONS
+            LOCAL CHECKLIST
           </span>
           <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
             {completedCount} of {actions.length} Completed ({progressPercentage}%)
@@ -127,7 +109,6 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
         <div className="space-y-2">
           {actions.map((act) => {
             const isExpanded = expandedActionId === act.id;
-            const isLoadingThis = loadingActionId === act.id;
 
             return (
               <div
@@ -145,7 +126,6 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
                     {/* Checkbox Icon */}
                     <button
                       onClick={(e) => toggleActionComplete(act.id, e)}
-                      disabled={isLoadingThis}
                       aria-label={act.completed ? "Mark action open" : "Mark action completed"}
                       className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${
                         act.completed
@@ -153,11 +133,7 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
                           : "border-2 border-slate-300 dark:border-slate-600 hover:border-indigo-500 bg-white dark:bg-slate-800"
                       }`}
                     >
-                      {isLoadingThis ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
-                      ) : (
-                        act.completed && <CheckCircle2 className="w-4 h-4" />
-                      )}
+                      {act.completed && <CheckCircle2 className="w-4 h-4" />}
                     </button>
 
                     <span
@@ -197,7 +173,7 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
                   <div className="px-3 pb-3 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs bg-slate-50/50 dark:bg-slate-900/50">
                     <p className="text-slate-600 dark:text-slate-300 mb-2 leading-relaxed">{act.details}</p>
                     <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                      <span>Owner: {act.assignedTo}</span>
+                      <span>Suggested team: {act.assignedTo}</span>
                       <button
                         onClick={(e) => toggleActionComplete(act.id, e)}
                         className="text-indigo-600 dark:text-indigo-400 hover:underline font-bold flex items-center gap-1 font-sans"
