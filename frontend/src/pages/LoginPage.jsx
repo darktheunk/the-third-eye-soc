@@ -246,7 +246,7 @@ export const LoginPage = () => {
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
-                    placeholder="analyst@thethirdeye.sec"
+                    placeholder="Enter your security email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className={`w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all font-mono ${
@@ -286,7 +286,7 @@ export const LoginPage = () => {
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
-                    placeholder="••••••••••••"
+                    placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className={`w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all font-mono ${
@@ -312,40 +312,6 @@ export const LoginPage = () => {
               </div>
 
               {/* Confirm Password (Sign Up only) */}
-              {isSignUp && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wide">
-                    Confirm Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="••••••••••••"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className={`w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-[#12151C] border text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all font-mono ${
-                        errors.confirmPassword
-                          ? "border-rose-500 bg-rose-50/20"
-                          : "border-slate-200 dark:border-slate-700"
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
-                      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                    >
-                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                  {errors.confirmPassword && (
-                    <p className="text-[11px] text-rose-500 mt-1 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3" /> {errors.confirmPassword}
-                    </p>
-                  )}
-                </div>
-              )}
 
               {/* Remember me Checkbox */}
               {!isSignUp && (
@@ -364,19 +330,6 @@ export const LoginPage = () => {
               )}
 
               {/* Primary Submit Button */}
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  isLoading={isLoading}
-                  className="w-full justify-center shadow-lg shadow-blue-500/25 py-3 text-sm"
-                  icon={<ArrowRight className="w-4 h-4" />}
-                  iconPosition="right"
-                >
-                  {isSignUp ? "Complete Enrollment & Launch SOC" : "Sign In to SOC Console"}
-                </Button>
-              </div>
 
             </form>
 
@@ -431,37 +384,6 @@ export const LoginPage = () => {
             </div>
 
             {/* Toggle Sign In / Sign Up */}
-            <div className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-              {isSignUp ? (
-                <>
-                  Already hold an active SOC credential?{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSignUp(false);
-                      setErrors({});
-                    }}
-                    className="font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    Sign in here
-                  </button>
-                </>
-              ) : (
-                <>
-                  Don't have an analyst account?{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSignUp(true);
-                      setErrors({});
-                    }}
-                    className="font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    Enroll here
-                  </button>
-                </>
-              )}
-            </div>
 
           </div>
 
