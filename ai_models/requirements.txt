@@ -1,0 +1,5 @@
+joblib>=1.4,<2
+numpy>=1.26,<3
+pandas>=2.2,<3
+# Match the serialized models in ai_models/saved_models.
+scikit-learn==1.9.1
