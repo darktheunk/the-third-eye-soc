@@ -14,8 +14,6 @@ import { SystemArchitectureView } from "../components/views/SystemArchitectureVi
 import { Toast } from "../components/common/Toast";
 import { AIAssistantBot } from "../components/dashboard/AIAssistantBot";
 
-import { AIAssistantBot } from "../components/dashboard/AIAssistantBot";
-
 import { useSocData } from "../hooks/useSocData";
 
 // Framer motion stagger animation variants
@@ -258,7 +256,6 @@ export const DashboardPage = () => {
         onClose={() => setToastMessage(null)}
       />
 
-      <AIAssistantBot />
       <AIAssistantBot />
     </div>
   );
