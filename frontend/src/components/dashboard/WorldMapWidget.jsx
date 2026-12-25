@@ -1,3 +1,5 @@
+import { DetectionPaths } from "./DetectionPaths";
+import { coordinates, detectionsForMap } from "./detectionMap";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Globe,
@@ -35,16 +37,9 @@ const threatTypeColors = {
 };
 
 
-function coordinates(evidence, side) {
-  const point = evidence?.[side + "_geo"];
-  const lat = point?.lat ?? evidence?.[side + "_lat"];
-  const lon = point?.lon ?? evidence?.[side + "_lon"];
-  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
-    ? [lon, lat] : null;
-}
-
-export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
-  // Dynamic Map Data Generation
+export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
+  const alerts = useMemo(() => detectionsForMap(records), [records]);
+  const [view, setView] = useState(null);
   
   const { dynamicAttackOrigins, dynamicAttackVectors } = useMemo(() => {
     if (!alerts || alerts.length === 0) {
@@ -67,6 +62,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
         });
       }
       const source = sources.get(ip);
+      source.coordinates ??= origin;
       source.count++;
       if (origin && target) {
         dynamicAttackVectors.push({ id: item.id, originCoords: origin, destCoords: target, color, threatType: item.attackType });
@@ -90,7 +86,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
   const showGraticule = true;
   const [isGlobeView, setIsGlobeView] = useState(false); // Toggle between Natural Earth & Orthographic
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isTopOriginsCollapsed, setIsTopOriginsCollapsed] = useState(false);
+  const [isTopOriginsCollapsed, setIsTopOriginsCollapsed] = useState(true);
   const [globeRotation, setGlobeRotation] = useState(0);
 
   // Rotate globe when in globe view
@@ -273,6 +269,9 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
     return <MapSkeleton />;
   }
 
+  const network = view ? view === "network" : !projectedOrigins.length || !alerts[0]?.raw ||
+    !coordinates(alerts[0].raw.evidence, "source");
+
   const regions = [
     "All Regions",
     "North America",
@@ -302,14 +301,18 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {projectedOrigins.length} of {dynamicAttackOrigins.length} sources have reported coordinates
+              {alerts.length} detections · {projectedOrigins.length} of {dynamicAttackOrigins.length} sources located
             </p>
           </div>
         </div>
 
         {/* Region Filter & Fullscreen Toggle */}
         <div className="flex items-center gap-2">
-          {/* Region Dropdown */}
+          <button type="button" className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs"
+            onClick={() => setView(network ? "world" : "network")}>
+            {network ? "World map" : "Network paths"}
+          </button>
+          {!network && (
           <div className="relative">
             <Tooltip content="Filter map focus by global theater" position="bottom">
               <button
@@ -345,6 +348,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
             )}
           </div>
 
+          )}
           {/* Fullscreen Expand Button */}
           <Tooltip content={isFullscreen ? "Exit Fullscreen" : "Expand Fullscreen"} position="bottom">
             <button
@@ -358,7 +362,8 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
         </div>
       </div>
 
-      {/* MAP CANVAS CONTAINER */}
+      {network ? <DetectionPaths alerts={alerts} /> : (
+      <>
       <div
         className="relative flex-1 bg-[#090D16] overflow-hidden flex items-center justify-center min-h-[380px] select-none cursor-grab active:cursor-grabbing"
         onMouseDown={handleMouseDown}
@@ -616,7 +621,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
 
           {!isTopOriginsCollapsed && (
             <div className="space-y-1.5 mt-2 max-h-48 overflow-auto">
-              {dynamicAttackOrigins.slice(0, 8).map((item) => (
+              {dynamicAttackOrigins.map((item) => (
                 <div
                   key={item.code}
                   onMouseEnter={() => setHoveredOrigin(item)}
@@ -801,9 +806,10 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
 
       </div>
 
-      {/* Map coverage */}
+      </>
+      )}
       <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#12151C] border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
-        {alerts.length === 0 ? "No alerts loaded" : projectedOrigins.length === 0
+        {network ? "Newest detections first · Dashed lines indicate open alerts" : projectedOrigins.length === 0
           ? "Location data unavailable. Sources are listed by IP."
           : `${dynamicAttackVectors.length} alerts include both source and target coordinates.`}
       </div>

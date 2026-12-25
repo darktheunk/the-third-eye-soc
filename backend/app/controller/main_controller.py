@@ -43,6 +43,28 @@ def log_to_blockchain(alert_id: str, attack_label: str, confidence: float) -> st
     return f"0x{uuid.uuid4().hex[:64]}"
 
 
+def location_evidence(flow):
+    """Keep reported endpoint locations without copying the entire flow."""
+    if isinstance(flow.get("extra_metadata"), dict):
+        flow = {**flow["extra_metadata"], **flow}
+    result = {}
+    for side, alias in (("source", "src"), ("target", "dst")):
+        for key in (side, alias):
+            point = flow.get(key + "_geo")
+            if not isinstance(point, dict):
+                point = {}
+            lat = point.get("lat", point.get("latitude", flow.get(key + "_lat")))
+            lon = point.get("lon", point.get("lng", point.get("longitude", flow.get(key + "_lon"))))
+            try:
+                lat, lon = float(lat), float(lon)
+            except (ValueError, TypeError, OverflowError):
+                continue
+            if -90 <= lat <= 90 and -180 <= lon <= 180:
+                result[side + "_geo"] = {"lat": lat, "lon": lon}
+                break
+    return result
+
+
 def evaluate_flow(flow_data: dict, bot_name: str, bot_payload: dict):
     """
     Calls one bot with the given payload. If malicious, writes an alert.
@@ -67,7 +89,7 @@ def evaluate_flow(flow_data: dict, bot_name: str, bot_payload: dict):
                 confidence_score=result.get("confidence", 0.0),
                 contributing_bots=[bot_name],
                 bot_scores={bot_name: result.get("confidence", 0.0)},
-                evidence=result.get("features", {}),
+                evidence={**(result.get("features") or {}), **location_evidence(flow_data)},
             )
             db.add(alert)
             db.commit()
@@ -133,7 +155,7 @@ def evaluate_flow_fusion(flow_data: dict, bot_predictions: dict, db):
                 confidence_score=fused_confidence,
                 contributing_bots=[b for b, res in bot_predictions.items() if res.get("malicious")],
                 bot_scores={b: res.get("confidence", 0) for b, res in bot_predictions.items()},
-                evidence={"tx_hash": tx_hash, "fused_confidence": fused_confidence}
+                evidence={"tx_hash": tx_hash, "fused_confidence": fused_confidence, **location_evidence(flow_data)}
             )
             db.add(alert)
             print(f"[FUSION] ALERT created: {alert.alert_id} (Type: {display_attack_type})")
