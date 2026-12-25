@@ -28,19 +28,10 @@ export const PageHeader = ({
   const [isExporting, setIsExporting] = useState(false);
 
   const titleMap = {
-    overview: "Overview",
-    "threat-feed": "Live Threat Intelligence Feed",
-    incidents: "Security Incidents",
-    vulnerabilities: "Vulnerability Management",
-    endpoints: "Endpoint Security & Fleet Telemetry",
-  };
-
-  const subtitleMap = {
-    overview: "Real-time SOC telemetry, global attack vectors, and automated threat mitigation posture.",
-    "threat-feed": "Continuous stream of endpoint, firewall, and identity anomaly detections.",
-    incidents: "Active security investigations, root-cause analyses, and containment playbooks.",
-    vulnerabilities: "CVE exposure scanning, unpatched asset discovery, and remediation priority.",
-    endpoints: "Agent health, EDR telemetry, isolation status, and active defense monitors.",
+    overview: "Security overview",
+    "threat-feed": "Threat feed",
+    incidents: "Incidents",
+    "system-status": "AI architecture",
   };
 
   const presetRanges = [
@@ -63,20 +54,9 @@ export const PageHeader = ({
     <div className="mb-6 transition-colors duration-300">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         
-        {/* Left: Title and Breadcrumb */}
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-blue-600 dark:text-blue-400 mb-1 tracking-wide uppercase">
-            <span>SOC Control Center</span>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="text-slate-600 dark:text-slate-400">{titleMap[activeTab] || "Overview"}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-[#E4E6EB] tracking-tight flex items-center gap-3">
-            {titleMap[activeTab] || "Overview"}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            {subtitleMap[activeTab]}
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          {titleMap[activeTab]}
+        </h1>
 
         {/* Right: Unified Action Toolbar */}
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 self-start lg:self-center">

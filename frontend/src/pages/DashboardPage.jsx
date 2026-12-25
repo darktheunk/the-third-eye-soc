@@ -101,11 +101,6 @@ export const DashboardPage = () => {
   return (
     <div className="min-h-screen bg-[#F5F6FA] dark:bg-[#0B0E14] text-slate-800 dark:text-[#E4E6EB] flex flex-col antialiased selection:bg-blue-500/20 selection:text-blue-500 transition-colors duration-300 relative">
       
-      {/* Subtle Background Cyber Ambient Grid & Glow Mesh */}
-      <div className="fixed inset-0 cyber-grid-light dark:cyber-grid-dark pointer-events-none opacity-60 z-0" />
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-blue-500/5 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none z-0" />
-      <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-600/10 rounded-full blur-3xl pointer-events-none z-0" />
-
       {/* TOP NAVBAR */}
       <Navbar activeTab={activeTab} onTabChange={setActiveTab} activeIncidents={insight?.active || 0} />
 
@@ -139,16 +134,16 @@ export const DashboardPage = () => {
           >
             {/* ROW OF 5 STAT CARDS */}
             <motion.section variants={itemVariants} aria-label="Security Operations Key Metrics">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-px rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-200 dark:bg-slate-700">
                 {stats.map((stat) => (
                   <StatCard
                     key={stat.id}
                     stat={stat}
                     isLoading={isLoading || isLoadingSkeletons}
-                    onClick={() => {
-                      if (stat.id === "critical_incidents") setActiveTab("incidents");
-                      if (stat.id === "active_threats") setActiveTab("threat-feed");
-                    }}
+                    onClick={
+                      stat.id === "critical_incidents" ? () => setActiveTab("incidents") :
+                      stat.id === "active_threats" ? () => setActiveTab("threat-feed") : undefined
+                    }
                   />
                 ))}
               </div>
@@ -232,22 +227,6 @@ export const DashboardPage = () => {
 
 
       </main>
-
-      {/* FOOTER */}
-      <footer className="mt-12 py-6 border-t border-slate-200/80 dark:border-white/[0.08] bg-white/50 dark:bg-[#12151C]/50 backdrop-blur-md text-xs text-slate-500 dark:text-slate-400">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-700 dark:text-slate-200">TheThirdEYE</span>
-            <span>—</span>
-            <span>Enterprise Security Telemetry & Autonomous Cyber Defense</span>
-          </div>
-          <div className="flex items-center gap-4 font-mono text-[11px]">
-            <span>ENGINE: v4.8.2-SEC</span>
-            <span>•</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold">ALL SYSTEMS NOMINAL</span>
-          </div>
-        </div>
-      </footer>
 
       {/* TOAST ALERTS */}
       <Toast

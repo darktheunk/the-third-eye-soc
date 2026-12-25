@@ -68,7 +68,7 @@ export const ThreatFeed = ({ isLoading, onSelectThreat, items = [] }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#1A1E27] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-card dark:shadow-card-dark hover:shadow-card-hover dark:hover:shadow-card-hover-dark transition-all duration-300 flex flex-col h-full min-h-[500px]">
+    <div className="bg-white dark:bg-[#1A1E27] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 flex flex-col h-full min-h-[500px]">
       
       {/* HEADER */}
       <div className="p-5 pb-3 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3">

@@ -62,7 +62,7 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
   };
 
   return (
-    <div className="relative rounded-2xl border border-indigo-100/80 dark:border-indigo-900/40 bg-gradient-to-br from-indigo-50/60 via-purple-50/40 to-blue-50/50 dark:from-[#1E1B4B]/40 dark:via-[#1A1E27]/90 dark:to-[#0F172A]/90 shadow-card dark:shadow-card-dark hover:shadow-card-hover dark:hover:shadow-card-hover-dark transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px] overflow-hidden">
+    <div className="relative rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#1A1E27] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px] overflow-hidden">
       
       {/* Decorative ambient gradients */}
       <div className="absolute top-0 right-0 w-36 h-36 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />

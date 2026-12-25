@@ -41,7 +41,7 @@ export const Button = ({
   // Variants styling
   const variantClasses = {
     primary:
-      "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-500/20 dark:shadow-blue-900/30 border border-blue-500/30",
+      "bg-blue-600 hover:bg-blue-700 text-white",
     secondary:
       "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-white/[0.08]",
     outline:

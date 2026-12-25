@@ -53,7 +53,7 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
   }
 
   return (
-    <div className="bg-white dark:bg-[#1A1E27] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-card dark:shadow-card-dark hover:shadow-card-hover dark:hover:shadow-card-hover-dark transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px]">
+    <div className="bg-white dark:bg-[#1A1E27] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px]">
       
       {/* CARD HEADER */}
       <div className="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-800/80">

@@ -336,7 +336,7 @@ export const WorldMapWidget = ({ isLoading, alerts = [] }) => {
 
   return (
     <div
-      className={`relative bg-white dark:bg-[#1A1E27] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-card dark:shadow-card-dark hover:shadow-card-hover dark:hover:shadow-card-hover-dark transition-all duration-300 flex flex-col justify-between overflow-hidden ${
+      className={`relative bg-white dark:bg-[#1A1E27] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 flex flex-col justify-between overflow-hidden ${
         isFullscreen
           ? "fixed inset-4 z-50 shadow-2xl bg-white/98 dark:bg-[#0B0E14]/98 backdrop-blur-2xl"
           : "h-full min-h-[500px]"

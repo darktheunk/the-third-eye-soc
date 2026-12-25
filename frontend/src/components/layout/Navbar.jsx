@@ -1,7 +1,7 @@
+import { Wordmark } from "../common/Wordmark";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Shield,
   Bell,
   ChevronDown,
   CheckCircle2,
@@ -81,28 +81,9 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
           
           {/* LEFT: Brand Logo & Navigation */}
           <div className="flex items-center gap-8">
-            <div
-              onClick={() => onTabChange("overview")}
-              className="flex items-center gap-3 cursor-pointer group select-none"
-            >
-              <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 group-hover:scale-105 group-hover:shadow-glow-blue transition-all duration-200">
-                <Shield className="w-5 h-5" />
-                <div className="absolute top-1 right-1 w-2.5 h-2.5 bg-emerald-400 border-2 border-white dark:border-slate-900 rounded-full" />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-base sm:text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 dark:from-white dark:via-slate-100 dark:to-blue-300 bg-clip-text text-transparent">
-                    TheThirdEYE
-                  </span>
-                  <span className="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 uppercase tracking-wide">
-                    SOC
-                  </span>
-                </div>
-                <span className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 font-medium -mt-0.5">
-                  Cyber Operations Core
-                </span>
-              </div>
-            </div>
+            <button type="button" onClick={() => onTabChange("overview")} aria-label="TheThirdEYE overview">
+              <Wordmark />
+            </button>
 
             {/* Nav Tabs */}
             <nav className="hidden xl:flex items-center gap-1">
