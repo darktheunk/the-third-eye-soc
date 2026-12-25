@@ -5,10 +5,7 @@ import {
   Bell,
   ChevronDown,
   CheckCircle2,
-  Settings,
-  LogOut,
-  User,
-  ShieldCheck
+  LogOut
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { ThemeToggle } from "./ThemeToggle";
@@ -67,12 +64,56 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
     }
   };
 
-  const userName = user?.user_metadata?.full_name || "DarkTheUnk";
-  const userRole = user?.app_metadata?.role || "Viewer";
-  const userEmail = user?.email || "dark@thethirdeye.sec";
-  const avatarUrl =
-    user?.user_metadata?.avatar_url ||
-    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256";
+  const profile = React.useRef(null);
+  const trigger = React.useRef(null);
+  const [failedPhoto, setFailedPhoto] = useState(null);
+  const metadata = user?.user_metadata;
+  const userEmail = user?.email || "";
+  const userName = [metadata?.full_name, metadata?.name, metadata?.user_name, userEmail.split("@")[0]]
+    .find(value => typeof value === "string" && value.trim())?.trim() || "Account";
+  const userRole = user?.app_metadata?.role;
+  const photo = [metadata?.avatar_url, metadata?.picture]
+    .find(value => typeof value === "string" && value.startsWith("https://"));
+  const words = userName.split(/[\s._-]+/).filter(Boolean);
+  const initials = (words.length > 1
+    ? Array.from(words[0])[0] + Array.from(words.at(-1))[0]
+    : Array.from(userName).slice(0, 2).join("")).toUpperCase();
+  const colors = ["#254b94", "#155e62", "#69419a", "#914320", "#873456"];
+  const colorIndex = Array.from(user?.id || userName).reduce(
+    (sum, char) => (sum * 31 + char.codePointAt(0)) % colors.length, 0
+  );
+
+  const avatar = (
+    <span aria-hidden="true" style={{ backgroundColor: colors[colorIndex] }}
+      className="relative grid size-full place-items-center overflow-hidden rounded-full font-semibold text-white">
+      {initials}
+      {photo && photo !== failedPhoto && (
+        <img src={photo} alt="" referrerPolicy="no-referrer" onError={() => setFailedPhoto(photo)}
+          className="absolute inset-0 size-full object-cover" />
+      )}
+    </span>
+  );
+
+  React.useEffect(() => {
+    if (!showUserMenu) return;
+    const dismiss = (event) => {
+      if (!profile.current?.contains(event.target)) setShowUserMenu(false);
+    };
+    const escape = (event) => {
+      if (event.key === "Escape") {
+        setShowUserMenu(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [showUserMenu]);
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0B0E14]/95 border-b border-slate-200/80 dark:border-white/[0.08] shadow-xs backdrop-blur-md transition-colors duration-300">
@@ -226,80 +267,45 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0 }) => {
               )}
             </div>
 
-            {/* USER PROFILE AVATAR & DROPDOWN */}
-            <div className="relative">
-              <Tooltip content="SOC analyst profile & settings" position="bottom">
-                <button
-                  id="user-profile-btn"
-                  onClick={() => {
-                    setShowUserMenu(!showUserMenu);
-                    setShowNotifications(false);
-                    setConfirmSignOut(false);
-                  }}
-                  aria-label="SOC user profile menu"
-                  className="flex items-center gap-2.5 p-1.5 pl-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-white/[0.08] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 text-left select-none"
-                >
-                  <div className="relative">
-                    <img
-                      src={avatarUrl}
-                      alt={userName}
-                      className="w-8 h-8 rounded-xl object-cover ring-2 ring-blue-500/30 shadow-xs"
-                    />
-                    <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
-                  </div>
-                  <div className="hidden sm:block">
-                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                      {userName}
-                    </div>
-                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 font-medium">
-                      {userRole}
-                    </div>
-                  </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                </button>
-              </Tooltip>
-
-              {/* User Dropdown */}
+            <div ref={profile} className="relative">
+              <button
+                ref={trigger}
+                type="button"
+                id="user-profile-btn"
+                aria-label={`Account for ${userName}`}
+                aria-expanded={showUserMenu}
+                aria-controls={showUserMenu ? "account-panel" : undefined}
+                onClick={() => {
+                  setShowUserMenu(!showUserMenu);
+                  setShowNotifications(false);
+                  setConfirmSignOut(false);
+                }}
+                className="flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-lg p-1 sm:pr-2 hover:bg-slate-100 aria-expanded:bg-slate-100 dark:hover:bg-slate-800 dark:aria-expanded:bg-slate-800 focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                <span className="size-9 shrink-0 text-sm">{avatar}</span>
+                <span className="hidden sm:block max-w-32 truncate text-sm font-medium">{userName}</span>
+                <ChevronDown aria-hidden="true" className={`hidden sm:block size-4 text-slate-500 transition-transform ${showUserMenu ? "rotate-180" : ""}`} />
+              </button>
               {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-[#1A1E27] rounded-2xl shadow-2xl border border-slate-200/90 dark:border-white/[0.08] py-2 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl">
-                  <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100">{userName}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{userEmail}</p>
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-200/60 dark:border-emerald-800/60">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Level 3 SOC Clearance
+                <div id="account-panel" className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1A1E27] shadow-lg">
+                  <div className="flex items-center gap-3 p-4">
+                    <span className="size-12 shrink-0 text-lg">{avatar}</span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold" title={userName}>{userName}</p>
+                      {userEmail && <p className="truncate text-xs text-slate-600 dark:text-slate-400" title={userEmail}>{userEmail}</p>}
+                      {userRole && <p className="mt-1 truncate text-xs capitalize text-slate-600 dark:text-slate-400">{userRole}</p>}
                     </div>
                   </div>
-
-                  <div className="py-1 text-xs">
-                    <button className="w-full px-4 py-2 text-left text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5">
-                      <User className="w-4 h-4 text-slate-400" /> Analyst Preferences
-                    </button>
-                    <button className="w-full px-4 py-2 text-left text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5">
-                      <Settings className="w-4 h-4 text-slate-400" /> SIEM Integrations
-                    </button>
-                    <button className="w-full px-4 py-2 text-left text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center gap-2.5">
-                      <ShieldCheck className="w-4 h-4 text-slate-400" /> SOAR Automation Rules
-                    </button>
-                  </div>
-
-                  {/* Destructive Action with Confirm State */}
-                  <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
-                    <button
-                      disabled={isSigningOut}
-                      onClick={handleSignOut}
-                      className="w-full px-4 py-2.5 text-left text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-between text-xs font-semibold transition-colors"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <LogOut className="w-4 h-4" />
-                        <span>{confirmSignOut ? "Click again to confirm Sign out" : "Sign out of SOC"}</span>
-                      </div>
-                      {confirmSignOut && <span className="text-[10px] bg-rose-600 text-white px-1.5 py-0.5 rounded font-mono">CONFIRM</span>}
+                  <div className="border-t border-slate-200 dark:border-slate-700 p-1.5">
+                    <button type="button" disabled={isSigningOut} onClick={handleSignOut}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30">
+                      <LogOut className="size-4" />
+                      {isSigningOut ? "Signing out…" : confirmSignOut ? "Confirm sign out" : "Sign out"}
                     </button>
                   </div>
                 </div>
               )}
             </div>
-
           </div>
         </div>
 
