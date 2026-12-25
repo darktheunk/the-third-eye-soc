@@ -1,6 +1,6 @@
 import { DetectionPaths } from "./DetectionPaths";
 import { coordinates, detectionsForMap } from "./detectionMap";
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 import {
   Globe,
   Plus,
@@ -86,6 +86,29 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
   const showGraticule = true;
   const [isGlobeView, setIsGlobeView] = useState(false); // Toggle between Natural Earth & Orthographic
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const dialogRef = useRef(null);
+  const fullscreenButton = useRef(null);
+  const restoreFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (isLoading) return;
+    if (!isFullscreen) {
+      if (restoreFocus.current) fullscreenButton.current?.focus({ preventScroll: true });
+      restoreFocus.current = false;
+      return;
+    }
+    restoreFocus.current = true;
+    const dialog = dialogRef.current;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    dialog.showModal();
+    root.style.overflow = "hidden";
+    fullscreenButton.current?.focus({ preventScroll: true });
+    return () => {
+      dialog.close();
+      root.style.overflow = previousOverflow;
+    };
+  }, [isFullscreen, isLoading]);
+
   const [isTopOriginsCollapsed, setIsTopOriginsCollapsed] = useState(true);
   const [globeRotation, setGlobeRotation] = useState(0);
 
@@ -280,16 +303,20 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
     "Latin America",
   ];
 
+  const Container = isFullscreen ? "dialog" : "div";
   return (
-    <div
-      className={`relative bg-white dark:bg-[#1A1E27] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 flex flex-col justify-between overflow-hidden ${
+    <Container
+      ref={dialogRef}
+      aria-label="Alert sources"
+      onCancel={isFullscreen ? () => setIsFullscreen(false) : undefined}
+      className={`flex flex-col overflow-hidden bg-white dark:bg-[#1A1E27] text-slate-800 dark:text-slate-100 ${
         isFullscreen
-          ? "fixed inset-4 z-50 shadow-2xl bg-white/98 dark:bg-[#0B0E14]/98 backdrop-blur-2xl"
-          : "h-full min-h-[500px]"
+          ? "fixed inset-0 m-0 h-[100dvh] w-full max-h-none max-w-none border-0 p-0"
+          : "relative h-full min-h-[500px] rounded-lg border border-slate-200/80 dark:border-white/[0.08]"
       }`}
     >
       {/* CARD HEADER */}
-      <div className="p-5 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 relative z-20">
+      <div className="px-3 py-2 sm:px-5 sm:py-3 shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 relative z-20">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800/60 shadow-xs">
             <Globe className="w-4 h-4" />
@@ -352,6 +379,8 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
           {/* Fullscreen Expand Button */}
           <Tooltip content={isFullscreen ? "Exit Fullscreen" : "Expand Fullscreen"} position="bottom">
             <button
+              ref={fullscreenButton}
+              type="button"
               onClick={() => setIsFullscreen(!isFullscreen)}
               aria-label={isFullscreen ? "Exit Fullscreen" : "Expand Fullscreen"}
               className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs transition-colors"
@@ -362,10 +391,10 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
         </div>
       </div>
 
-      {network ? <DetectionPaths alerts={alerts} /> : (
+      {network ? <DetectionPaths alerts={alerts} fullscreen={isFullscreen} /> : (
       <>
       <div
-        className="relative flex-1 bg-[#090D16] overflow-hidden flex items-center justify-center min-h-[380px] select-none cursor-grab active:cursor-grabbing"
+        className={`relative flex-1 bg-[#090D16] overflow-hidden flex items-center justify-center select-none cursor-grab active:cursor-grabbing ${isFullscreen ? "min-h-0" : "min-h-[380px]"}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -388,7 +417,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
         {/* REALISTIC SVG WORLD MAP */}
         <svg
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="w-full h-full max-h-[500px]"
+          className={isFullscreen ? "absolute inset-0 size-full" : "w-full h-full max-h-[500px]"}
           preserveAspectRatio="xMidYMid meet"
           style={{
             transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoomLevel})`,
@@ -813,6 +842,6 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
           ? "Location data unavailable. Sources are listed by IP."
           : `${dynamicAttackVectors.length} alerts include both source and target coordinates.`}
       </div>
-    </div>
+    </Container>
   );
 };

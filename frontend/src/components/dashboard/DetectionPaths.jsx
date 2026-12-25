@@ -1,8 +1,8 @@
 import { ArrowRight } from "lucide-react";
 
-export function DetectionPaths({ alerts }) {
+export function DetectionPaths({ alerts, fullscreen }) {
   return (
-    <div className="flex-1 overflow-auto custom-scrollbar max-h-[500px]">
+    <div className={`flex-1 overflow-auto custom-scrollbar ${fullscreen ? "min-h-0" : "max-h-[500px]"}`}>
       <div className="sticky top-0 z-10 flex justify-between px-5 py-3 bg-slate-50 dark:bg-slate-900 text-xs font-medium">
         <span>Source IP</span><span>Destination</span>
       </div>
