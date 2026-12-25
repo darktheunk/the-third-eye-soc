@@ -32,8 +32,8 @@ export const LoginPage = () => {
 
   // Form fields
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("alex.morgan@thethirdeye.sec");
-  const [password, setPassword] = useState("••••••••••••");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
   // Validation errors
