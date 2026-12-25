@@ -16,13 +16,7 @@ import { Button } from "../components/common/Button";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
-  const { signInWithEmail, signInWithOAuth, isLoading, isAuthenticated } = useAuth();
-
-  React.useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/dashboard");
-    }
-  }, [isAuthenticated, navigate]);
+  const { signInWithEmail, signInWithOAuth, isLoading, authError } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -75,10 +69,10 @@ export const LoginPage = () => {
         <div className="w-full max-w-[380px] mx-auto my-auto py-10">
           <h1 className="text-3xl font-semibold tracking-tight mb-2">Sign in</h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-8">Access your security dashboard.</p>
-          {errors.submit && (
+          {(errors.submit || authError) && (
             <div className="mb-6 p-3 rounded-lg bg-rose-50/50 dark:bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-sm flex items-start gap-2.5 animate-in fade-in slide-in-from-top-2">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-              <span>{errors.submit}</span>
+              <span role="alert">{errors.submit || authError}</span>
             </div>
           )}
 

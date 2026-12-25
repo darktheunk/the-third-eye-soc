@@ -1,3 +1,4 @@
+import { readOAuthCallback } from "./oauthCallback";
 import React, { useEffect, useState } from "react";
 import { beginOAuth, getUser, sessionStorageKey as storageKey, signInWithPassword, signOut as supabaseSignOut, signUp } from "../api/supabase";
 
@@ -9,38 +10,49 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const [authError, setAuthError] = useState(null);
+  const [ready, setReady] = useState(false);
+  const restoring = React.useRef(null);
+
   useEffect(() => {
+    let active = true;
     const restore = async () => {
-      try {
-        let saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-
-        // Handle OAuth callback hash
-        const hash = window.location.hash;
-        if (hash && hash.includes("access_token=")) {
-          const params = new URLSearchParams(hash.substring(1));
-          const access_token = params.get("access_token");
-          const refresh_token = params.get("refresh_token");
-          if (access_token) {
-            saved = { access_token, refresh_token };
-            storeSession(saved);
-            window.location.hash = ""; // Clear hash for clean URL
-          }
-        }
-
-        if (!saved?.access_token) return;
-        const nextUser = await getUser(saved.access_token);
-        setSession(saved);
-        setUser(nextUser);
-      } catch {
+      const callback = readOAuthCallback(window.location.href);
+      if (callback) {
+        window.history.replaceState(window.history.state, "", callback.cleanPath);
         localStorage.removeItem(storageKey);
-      } finally {
-        setIsLoading(false);
+        if (callback.error) return { error: callback.error };
       }
+      const saved = callback?.session ?? JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (!saved?.access_token) return {};
+      const nextUser = await getUser(saved.access_token);
+      if (!nextUser?.id) throw new Error("Invalid session");
+      storeSession(saved);
+      return { saved, nextUser };
     };
-    restore();
+
+    // StrictMode repeats effects. Consume the redirect and validate its token once.
+    restoring.current ??= restore();
+    restoring.current.then(({ saved, nextUser, error }) => {
+      if (!active) return;
+      setAuthError(error ?? null);
+      setSession(saved ?? null);
+      setUser(nextUser ?? null);
+    }).catch(() => {
+      if (active) setAuthError("Could not verify your session. Please sign in again.");
+    }).finally(() => {
+      if (active) {
+        setIsLoading(false);
+        setReady(true);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
+  if (!ready) return <div role="status" className="grid min-h-screen place-items-center">Checking your session…</div>;
+
   const completeAuth = async (request) => {
+    setAuthError(null);
     setIsLoading(true);
     try {
       const nextSession = await request();
@@ -82,5 +94,5 @@ export function AuthProvider({ children }) {
     }
   };
 
-  return <AuthContext.Provider value={{ user, session, isLoading, isAuthenticated: Boolean(user), signInWithEmail, signUpWithEmail, signInWithOAuth, signOut, getSession: () => session }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, session, authError, isLoading, isAuthenticated: Boolean(user), signInWithEmail, signUpWithEmail, signInWithOAuth, signOut, getSession: () => session }}>{children}</AuthContext.Provider>;
 }
