@@ -82,6 +82,29 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
   // Map Feature Toggles
   const [selectedRegion, setSelectedRegion] = useState("All Regions");
   const [showRegionDropdown, setShowRegionDropdown] = useState(false);
+  const regionPicker = useRef(null);
+  const regionButton = useRef(null);
+  useEffect(() => {
+    if (!showRegionDropdown) return;
+    const dismiss = (event) => {
+      if (!regionPicker.current?.contains(event.target)) setShowRegionDropdown(false);
+    };
+    const escape = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setShowRegionDropdown(false);
+      regionButton.current?.focus();
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [showRegionDropdown]);
+
   const [showAttackRoutes, setShowAttackRoutes] = useState(true);
   const showGraticule = true;
   const [isGlobeView, setIsGlobeView] = useState(false); // Toggle between Natural Earth & Orthographic
@@ -268,6 +291,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
 
   const handleSelectRegion = (region) => {
     setSelectedRegion(region);
+    regionButton.current?.focus();
     setShowRegionDropdown(false);
 
     if (region === "All Regions") {
@@ -340,24 +364,24 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
         </div>
 
         {/* Region Filter & Fullscreen Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 max-w-full items-center gap-2">
           <button type="button" className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs"
             onClick={() => setView(network ? "world" : "network")}>
             {network ? "World map" : "Network paths"}
           </button>
           {!network && (
-          <div className="relative">
-            <Tooltip content="Filter map focus by global theater" position="bottom">
+          <div className="relative min-w-0" ref={regionPicker}>
               <button
-                id="region-filter-dropdown"
-                onClick={() => setShowRegionDropdown(!showRegionDropdown)}
+                ref={regionButton}
+                type="button"
+                onClick={() => setShowRegionDropdown(open => !open)}
+                aria-expanded={showRegionDropdown}
                 aria-label="Filter region"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition-colors"
+                className="flex max-w-full items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xs transition-colors"
               >
-                <span>{selectedRegion}</span>
+                <span className="truncate">{selectedRegion}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
-            </Tooltip>
 
             {showRegionDropdown && (
               <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#121216] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 py-1.5 z-30 animate-in fade-in zoom-in-95 backdrop-blur-xl">
@@ -400,7 +424,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
       {network ? <DetectionPaths alerts={alerts} fullscreen={isFullscreen} /> : (
       <>
       <div
-        className={`relative flex-1 bg-[#0a0b0f] overflow-hidden flex items-center justify-center select-none cursor-grab active:cursor-grabbing ${isFullscreen ? "min-h-0" : "min-h-[380px]"}`}
+        className={`relative isolate flex-1 bg-[#0a0b0f] overflow-hidden flex items-center justify-center select-none cursor-grab active:cursor-grabbing ${isFullscreen ? "min-h-0" : "min-h-[380px]"}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -633,6 +657,9 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
 
         {/* COLLAPSIBLE TOP SOURCE IPs OVERLAY CARD (Top-Right) */}
         <div
+          hidden={showRegionDropdown}
+          onMouseDown={event => event.stopPropagation()}
+          onWheel={event => event.stopPropagation()}
           className={`absolute top-3 right-3 z-20 bg-white/90 dark:bg-[#101013]/90 backdrop-blur-md rounded-xl border border-slate-200 dark:border-zinc-800/90 p-3 shadow-2xl transition-all duration-200 pointer-events-auto ${
             isTopOriginsCollapsed ? "w-44" : "w-56 sm:w-64"
           }`}
