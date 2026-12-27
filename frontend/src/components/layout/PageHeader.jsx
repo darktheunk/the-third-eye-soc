@@ -10,7 +10,7 @@ const titles = {
 
 export function PageHeader({ activeTab, onRefresh, isRefreshing, lastSyncTime, count, hours, onRangeChange, onExport }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{titles[activeTab]}</h1>
         {lastSyncTime && activeTab !== "system-status" && (
@@ -19,20 +19,20 @@ export function PageHeader({ activeTab, onRefresh, isRefreshing, lastSyncTime, c
           </p>
         )}
       </div>
-      <div className="flex items-center gap-3 text-sm">
+      <div className="flex items-center flex-wrap gap-2 text-xs font-medium">
         {activeTab !== "system-status" && (
           <select aria-label="Alert time range" value={hours} onChange={event => onRangeChange(Number(event.target.value))}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2">
+            className="rounded-lg border border-slate-300 dark:border-zinc-800 bg-white dark:bg-[#121216] p-2">
             <option value={0}>Latest alerts</option>
             <option value={24}>Last 24 hours</option>
             <option value={168}>Last 7 days</option>
             <option value={720}>Last 30 days</option>
           </select>
         )}
-        <button onClick={onRefresh} disabled={isRefreshing} className="flex items-center gap-2 py-2">
+        <button onClick={onRefresh} disabled={isRefreshing} className="flex items-center gap-2 rounded-lg bg-cyan-800 text-white dark:bg-cyan-300 dark:text-zinc-950 px-3 py-2">
           <RotateCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} /> Refresh
         </button>
-        <select aria-label="Export dashboard" className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2"
+        <select aria-label="Export dashboard" className="rounded-lg border border-slate-300 dark:border-zinc-800 bg-white dark:bg-[#121216] p-2"
           disabled={!lastSyncTime} value="" onChange={event => onExport(event.target.value)}>
           <option value="" disabled>Export</option>
           <option value="csv">Summary CSV</option>

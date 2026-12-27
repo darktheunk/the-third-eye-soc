@@ -56,16 +56,16 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
   }
 
   return (
-    <div className="bg-white dark:bg-[#1A1E27] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px]">
+    <div className="bg-white dark:bg-[#121216] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px]">
       
       {/* CARD HEADER */}
-      <div className="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-100 dark:border-slate-800/80">
+      <div className="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-100 dark:border-zinc-800/80">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800/60 shadow-xs">
+          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-300 border border-blue-100 dark:border-blue-800/60 shadow-xs">
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-[#E4E6EB] leading-none">
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-[#fafafa] leading-none">
               Threat Trend
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -89,7 +89,7 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
           </UITooltip>
 
           {showDropdown && (
-            <div className="absolute right-0 mt-1.5 w-36 bg-white dark:bg-[#1A1E27] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 py-1.5 z-30 animate-in fade-in zoom-in-95 backdrop-blur-xl">
+            <div className="absolute right-0 mt-1.5 w-36 bg-white dark:bg-[#121216] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 py-1.5 z-30 animate-in fade-in zoom-in-95 backdrop-blur-xl">
               {timeframes.map((tf) => (
                 <button
                   key={tf.value}
@@ -99,7 +99,7 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
                   }}
                   className={`w-full text-left px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     selectedTimeframe === tf.label
-                      ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 font-bold"
+                      ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-cyan-300 font-bold"
                       : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -120,14 +120,14 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
           >
             <defs>
               <linearGradient id="threatsAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#3B82F6" stopOpacity={isDark ? 0.6 : 0.45} />
-                <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                <stop offset="5%" stopColor="#0891b2" stopOpacity={isDark ? 0.6 : 0.45} />
+                <stop offset="95%" stopColor="#0891b2" stopOpacity={0.0} />
               </linearGradient>
             </defs>
 
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke={isDark ? "#242D3D" : "#F1F5F9"}
+              stroke={isDark ? "#303036" : "#F1F5F9"}
               vertical={false}
             />
 
@@ -135,7 +135,7 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
               dataKey="time"
               tickLine={false}
               axisLine={{ stroke: isDark ? "#2A364B" : "#E2E8F0" }}
-              tick={{ fill: isDark ? "#64748B" : "#94A3B8", fontSize: 11, fontFamily: "Inter" }}
+              tick={{ fill: isDark ? "#64748B" : "#94A3B8", fontSize: 11, fontFamily: "Geist Mono Variable" }}
               interval="preserveStartEnd"
             />
 
@@ -143,25 +143,25 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
               allowDecimals={false}
               tickLine={false}
               axisLine={{ stroke: isDark ? "#2A364B" : "#E2E8F0" }}
-              tick={{ fill: isDark ? "#64748B" : "#94A3B8", fontSize: 11, fontFamily: "Inter" }}
+              tick={{ fill: isDark ? "#64748B" : "#94A3B8", fontSize: 11, fontFamily: "Geist Mono Variable" }}
             />
 
             <Tooltip
               content={<CustomThreatTooltip />}
-              cursor={{ stroke: "#3B82F6", strokeWidth: 1.5, strokeDasharray: "4 4" }}
+              cursor={{ stroke: "#0891b2", strokeWidth: 1.5, strokeDasharray: "4 4" }}
             />
 
             <Area
               type="monotone"
               dataKey="threats"
-              stroke="#3B82F6"
+              stroke="#0891b2"
               strokeWidth={2.5}
               fillOpacity={1}
               fill="url(#threatsAreaGradient)"
               activeDot={{
                 r: 6,
-                fill: "#3B82F6",
-                stroke: isDark ? "#1A1E27" : "#FFFFFF",
+                fill: "#0891b2",
+                stroke: isDark ? "#121216" : "#FFFFFF",
                 strokeWidth: 2,
               }}
             />
@@ -170,7 +170,7 @@ export const ThreatTrendChart = ({ isLoading, data = [] }) => {
       </div>
 
       {/* FOOTER METRIC HIGHLIGHT */}
-      <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div className="pt-3 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-glow-blue" />

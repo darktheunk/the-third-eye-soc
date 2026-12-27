@@ -24,7 +24,7 @@ const CustomPieTooltip = ({ active, payload }) => {
           <span className="font-bold">{data.name}</span>
         </div>
         <div className="flex items-baseline gap-1.5">
-          <span className="text-base font-bold font-mono text-white tabular-nums">
+          <span className="text-[15px] font-semibold font-mono text-white tabular-nums">
             {data.value.toLocaleString()}
           </span>
           <span className="text-slate-400">({data.percentage}%)</span>
@@ -47,16 +47,16 @@ export const ThreatDistributionChart = ({ isLoading, data = [], total = 0 }) => 
   }
 
   return (
-    <div className="bg-white dark:bg-[#1A1E27] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px]">
+    <div className="bg-white dark:bg-[#121216] rounded-lg border border-slate-200/80 dark:border-white/[0.08] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px]">
       
       {/* CARD HEADER */}
-      <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-100 dark:border-slate-800/80">
+      <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-100 dark:border-zinc-800/80">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/60 shadow-xs">
             <PieIcon className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-[#E4E6EB] leading-none">
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-[#fafafa] leading-none">
               Threat Distribution
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -87,7 +87,7 @@ export const ThreatDistributionChart = ({ isLoading, data = [], total = 0 }) => 
               animationDuration={1000}
               onMouseEnter={(_, index) => setActiveIndex(index)}
               onMouseLeave={() => setActiveIndex(null)}
-              stroke={isDark ? "#1A1E27" : "#FFFFFF"}
+              stroke={isDark ? "#121216" : "#FFFFFF"}
               strokeWidth={2}
             >
               {data.map((entry, index) => (
@@ -104,7 +104,7 @@ export const ThreatDistributionChart = ({ isLoading, data = [], total = 0 }) => 
 
         {/* Center Label Overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-xl font-extrabold text-slate-900 dark:text-[#E4E6EB] tracking-tight font-sans tabular-nums drop-shadow-sm">
+          <span className="text-xl font-extrabold text-slate-900 dark:text-[#fafafa] tracking-tight font-sans tabular-nums drop-shadow-sm">
             {total.toLocaleString()}
           </span>
           <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
@@ -114,7 +114,7 @@ export const ThreatDistributionChart = ({ isLoading, data = [], total = 0 }) => 
       </div>
 
       {/* LEGEND GRID */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2 pt-3 border-t border-slate-100 dark:border-zinc-800/80">
         {data.map((item, idx) => {
           const isSelected = activeIndex === idx;
           return (

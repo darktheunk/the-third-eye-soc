@@ -44,7 +44,7 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
   };
 
   return (
-    <div className="relative rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#1A1E27] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px] overflow-hidden">
+    <div className="relative rounded-lg border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#121216] transition-all duration-300 p-5 flex flex-col justify-between h-full min-h-[380px] overflow-hidden">
       
       {/* Decorative ambient gradients */}
       <div className="absolute top-0 right-0 w-36 h-36 bg-purple-300/20 dark:bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -58,7 +58,7 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
               <ShieldPlus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-[#E4E6EB] leading-none flex items-center gap-2">
+              <h2 className="text-[15px] font-semibold text-slate-900 dark:text-[#fafafa] leading-none flex items-center gap-2">
                 <span>Security Insight</span>
               </h2>
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -74,14 +74,14 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
         </div>
 
         {/* AI SUMMARY PARAGRAPH */}
-        <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-white/75 dark:bg-[#12151C]/75 backdrop-blur-xs rounded-xl p-3.5 border border-white/80 dark:border-white/[0.08] shadow-xs mb-4">
+        <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed bg-white/75 dark:bg-[#101013]/75 backdrop-blur-xs rounded-xl p-3.5 border border-white/80 dark:border-white/[0.08] shadow-xs mb-4">
           <p>
             Supabase currently reports{" "}
             <strong className="text-rose-700 dark:text-rose-400 font-bold bg-rose-50 dark:bg-rose-950/50 px-1 py-0.2 rounded">
               {insight.critical || 0} critical incident{insight.critical === 1 ? "" : "s"}
             </strong>{" "}
             and <strong className="text-slate-900 dark:text-slate-100 font-semibold">{insight.active || 0} active alerts</strong>.{" "}
-            <strong className="text-blue-700 dark:text-blue-400 font-bold">{insight.resolved || 0}</strong> alerts are resolved in the loaded telemetry window.
+            <strong className="text-blue-700 dark:text-cyan-300 font-bold">{insight.resolved || 0}</strong> alerts are resolved in the loaded telemetry window.
           </p>
         </div>
       </div>
@@ -116,8 +116,8 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
                 onClick={() => toggleExpand(act.id)}
                 className={`group rounded-xl border transition-all duration-200 cursor-pointer overflow-hidden ${
                   act.completed
-                    ? "bg-white/85 dark:bg-[#12151C]/85 border-emerald-200/80 dark:border-emerald-900/60 shadow-xs"
-                    : "bg-white/95 dark:bg-[#12151C]/95 border-slate-200/90 dark:border-white/[0.08] hover:border-indigo-300 dark:hover:border-indigo-500/50 shadow-xs hover:shadow-sm"
+                    ? "bg-white/85 dark:bg-[#101013]/85 border-emerald-200/80 dark:border-emerald-900/60 shadow-xs"
+                    : "bg-white/95 dark:bg-[#101013]/95 border-slate-200/90 dark:border-white/[0.08] hover:border-indigo-300 dark:hover:border-indigo-500/50 shadow-xs hover:shadow-sm"
                 }`}
               >
                 {/* Main Row */}
@@ -155,7 +155,7 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
                           ? "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400"
                           : act.priority === "High"
                           ? "bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-400"
-                          : "bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400"
+                          : "bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-cyan-300"
                       }`}
                     >
                       {act.priority}
@@ -170,7 +170,7 @@ const ActionPanel = ({ insight, isLoading, onActionToggle }) => {
 
                 {/* Expandable Action Drawer */}
                 {isExpanded && (
-                  <div className="px-3 pb-3 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs bg-slate-50/50 dark:bg-slate-900/50">
+                  <div className="px-3 pb-3 pt-1 border-t border-slate-100 dark:border-zinc-800 text-xs bg-slate-50/50 dark:bg-slate-900/50">
                     <p className="text-slate-600 dark:text-slate-300 mb-2 leading-relaxed">{act.details}</p>
                     <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                       <span>Suggested team: {act.assignedTo}</span>

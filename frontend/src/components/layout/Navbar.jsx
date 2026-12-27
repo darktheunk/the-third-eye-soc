@@ -1,8 +1,9 @@
+import { CommandMenu } from "./CommandMenu";
 import { Wordmark } from "../common/Wordmark";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Bell,
+  Bell, LayoutDashboard, Radio, Layers, Cpu,
   ChevronDown,
   CheckCircle2,
   LogOut
@@ -12,13 +13,13 @@ import { ThemeToggle } from "./ThemeToggle";
 import { ModeToggle } from "./ModeToggle";
 import { Tooltip } from "../common/Tooltip";
 const navTabs = [
-  { id: "overview", label: "Overview" },
-  { id: "threat-feed", label: "Threat Feed" },
-  { id: "incidents", label: "Incidents" },
-  { id: "system-status", label: "AI Architecture" },
+  { id: "overview", icon: LayoutDashboard, label: "Overview" },
+  { id: "threat-feed", icon: Radio, label: "Threat Feed" },
+  { id: "incidents", icon: Layers, label: "Incidents" },
+  { id: "system-status", icon: Cpu, label: "AI Architecture" },
 ];
 
-export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0, alerts }) => {
+export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0, alerts, feed, onSelectThreat }) => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
 
@@ -103,52 +104,32 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0, alerts }) 
   }, [showUserMenu]);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0B0E14]/95 border-b border-slate-200/80 dark:border-white/[0.08] shadow-xs backdrop-blur-md transition-colors duration-300">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          
-          {/* LEFT: Brand Logo & Navigation */}
-          <div className="flex items-center gap-8">
-            <button type="button" onClick={() => onTabChange("overview")} aria-label="TheThirdEYE overview">
-              <Wordmark />
-            </button>
-
-            {/* Nav Tabs */}
-            <nav className="hidden xl:flex items-center gap-1">
-              {navTabs.map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    id={`nav-tab-${tab.id}`}
-                    onClick={() => onTabChange(tab.id)}
-                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-150 flex items-center gap-2 ${
-                      isActive
-                        ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 shadow-xs"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60"
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    { (tab.id === 'incidents' && activeIncidents > 0) && (
-                      <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                          isActive
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                        }`}
-                      >
-                        {activeIncidents}
-                      </span>
-                    )}
-                    {isActive && (
-                      <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full" />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
+    <>
+      <aside className="hidden xl:flex fixed inset-y-0 left-0 z-40 w-52 flex-col border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#101013]">
+        <button onClick={() => onTabChange("overview")} className="h-16 flex items-center px-5"><Wordmark /></button>
+        <nav className="px-3 space-y-1" aria-label="Dashboard">
+          {navTabs.map(({ id, label, icon: Icon }, index) => (
+            <React.Fragment key={id}>
+              {(index === 0 || index === 3) && (
+                <p className="px-3 pt-6 pb-2 text-[10px] font-semibold tracking-[.15em] text-zinc-500 dark:text-zinc-400">
+                  {index === 0 ? "MONITORING" : "SYSTEM"}
+                </p>
+              )}
+              <button id={`nav-tab-${id}`} aria-current={activeTab === id ? "page" : undefined}
+                onClick={() => onTabChange(id)}
+                className="flex w-full gap-3 items-center px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5 aria-[current=page]:bg-cyan-50 aria-[current=page]:text-cyan-800 dark:aria-[current=page]:bg-cyan-400/10 dark:aria-[current=page]:text-cyan-300">
+                <Icon size={16} />{label}
+                {id === "incidents" && activeIncidents > 0 && <span className="ml-auto text-xs font-mono">{activeIncidents}</span>}
+              </button>
+            </React.Fragment>
+          ))}
+        </nav>
+      </aside>
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#101013]/95 border-b border-zinc-200 dark:border-zinc-800 backdrop-blur-md">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-6">
+          <div className="flex items-center justify-between h-16 gap-1">
+            <button className="xl:hidden max-sm:[&>span]:text-sm max-sm:[&_svg]:w-6" onClick={() => onTabChange("overview")}><Wordmark /></button>
+            <CommandMenu tabs={navTabs} feed={feed} navigate={onTabChange} select={onSelectThreat} />
           {/* RIGHT: Live Pulse, Theme Toggle, Notification Bell, User Avatar */}
           <div className="flex items-center gap-1 sm:gap-3">
             
@@ -306,7 +287,7 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0, alerts }) 
                 onClick={() => onTabChange(tab.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 ${
                   isActive
-                    ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50"
+                    ? "text-cyan-800 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-400/10"
                     : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                 }`}
               >
@@ -327,5 +308,6 @@ export const Navbar = ({ activeTab, onTabChange, activeIncidents = 0, alerts }) 
 
       </div>
     </header>
+    </>
   );
 };

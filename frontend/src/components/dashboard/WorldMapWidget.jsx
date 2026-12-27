@@ -309,21 +309,21 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
       ref={dialogRef}
       aria-label="Alert sources"
       onCancel={isFullscreen ? () => setIsFullscreen(false) : undefined}
-      className={`flex flex-col overflow-hidden bg-white dark:bg-[#1A1E27] text-slate-800 dark:text-slate-100 ${
+      className={`flex flex-col overflow-hidden bg-white dark:bg-[#121216] text-slate-800 dark:text-slate-100 ${
         isFullscreen
           ? "fixed inset-0 m-0 h-[100dvh] w-full max-h-none max-w-none border-0 p-0"
           : "relative h-full min-h-[500px] rounded-lg border border-slate-200/80 dark:border-white/[0.08]"
       }`}
     >
       {/* CARD HEADER */}
-      <div className="px-3 py-2 sm:px-5 sm:py-3 shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 relative z-20">
+      <div className="px-3 py-2 sm:px-5 sm:py-3 shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800/80 relative z-20">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800/60 shadow-xs">
+          <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-300 border border-blue-100 dark:border-blue-800/60 shadow-xs">
             <Globe className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-[#E4E6EB] leading-none">
+              <h2 className="text-[15px] font-semibold text-slate-900 dark:text-[#fafafa] leading-none">
                 Alert sources
               </h2>
             </div>
@@ -354,14 +354,14 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
             </Tooltip>
 
             {showRegionDropdown && (
-              <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#1A1E27] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 py-1.5 z-30 animate-in fade-in zoom-in-95 backdrop-blur-xl">
+              <div className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#121216] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 py-1.5 z-30 animate-in fade-in zoom-in-95 backdrop-blur-xl">
                 {regions.map((reg) => (
                   <button
                     key={reg}
                     onClick={() => handleSelectRegion(reg)}
                     className={`w-full text-left px-3.5 py-1.5 text-xs font-medium flex items-center justify-between transition-colors ${
                       selectedRegion === reg
-                        ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 font-bold"
+                        ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-cyan-300 font-bold"
                         : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                     }`}
                   >
@@ -394,7 +394,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
       {network ? <DetectionPaths alerts={alerts} fullscreen={isFullscreen} /> : (
       <>
       <div
-        className={`relative flex-1 bg-[#090D16] overflow-hidden flex items-center justify-center select-none cursor-grab active:cursor-grabbing ${isFullscreen ? "min-h-0" : "min-h-[380px]"}`}
+        className={`relative flex-1 bg-[#0a0b0f] overflow-hidden flex items-center justify-center select-none cursor-grab active:cursor-grabbing ${isFullscreen ? "min-h-0" : "min-h-[380px]"}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -403,13 +403,13 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
         ref={svgRef}
       >
         {/* Deep space radial glow */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,#E2E8F0_0%,#F8FAFC_80%)] dark:bg-[radial-gradient(circle_at_50%_45%,#1E293B_0%,#090D16_80%)] pointer-events-none opacity-90" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,#E2E8F0_0%,#F8FAFC_80%)] dark:bg-[radial-gradient(circle_at_50%_45%,#181b22_0%,#0a0b0f_80%)] pointer-events-none opacity-90" />
 
         {/* Ambient coordinate crosshair overlay */}
         <div
           className="absolute inset-0 opacity-20 dark:opacity-10 pointer-events-none"
           style={{
-            backgroundImage: `radial-gradient(circle, #38BDF8 1px, transparent 1px)`,
+            backgroundImage: `radial-gradient(circle, #67e8f9 1px, transparent 1px)`,
             backgroundSize: "28px 28px",
           }}
         />
@@ -448,7 +448,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
             <path
               d={geoPath(graticuleLines)}
               fill="none"
-              className="stroke-slate-200 dark:stroke-[#1E293B]"
+              className="stroke-slate-200 dark:stroke-[#181b22]"
               strokeWidth="0.6"
               strokeDasharray="2 3"
               opacity="0.75"
@@ -463,7 +463,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
                 <path
                   key={country.id || idx}
                   d={geoPath(country)}
-                  className={`transition-colors duration-150 cursor-pointer stroke-slate-300 dark:stroke-[#2E3C56] ${isHovered ? "fill-slate-200 dark:fill-[#2C384E]" : "fill-slate-100 dark:fill-[#1A2234]"}`}
+                  className={`transition-colors duration-150 cursor-pointer stroke-slate-300 dark:stroke-[#3b4350] ${isHovered ? "fill-slate-200 dark:fill-[#155e75]" : "fill-slate-100 dark:fill-[#252933]"}`}
                   strokeWidth="0.45"
                   onMouseEnter={() => setHoveredCountry(country.id)}
                   onMouseLeave={() => setHoveredCountry(null)}
@@ -625,11 +625,11 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
 
         {/* COLLAPSIBLE TOP SOURCE IPs OVERLAY CARD (Top-Right) */}
         <div
-          className={`absolute top-3 right-3 z-20 bg-white/90 dark:bg-[#12151C]/90 backdrop-blur-md rounded-xl border border-slate-200 dark:border-slate-800/90 p-3 shadow-2xl transition-all duration-200 pointer-events-auto ${
+          className={`absolute top-3 right-3 z-20 bg-white/90 dark:bg-[#101013]/90 backdrop-blur-md rounded-xl border border-slate-200 dark:border-zinc-800/90 p-3 shadow-2xl transition-all duration-200 pointer-events-auto ${
             isTopOriginsCollapsed ? "w-44" : "w-56 sm:w-64"
           }`}
         >
-          <div className="flex items-center justify-between pb-1.5 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-between pb-1.5 border-b border-slate-200 dark:border-zinc-800">
             <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
               <Zap className="w-3 h-3 text-amber-400" /> TOP SOURCE IPs
             </span>
@@ -698,7 +698,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
         </div>
 
         {/* MAP CONTROLS TOOLBAR (Responsive bottom-left or bottom center on mobile) */}
-        <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1 bg-slate-900/90 dark:bg-[#12151C]/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl pointer-events-auto">
+        <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1 bg-slate-900/90 dark:bg-[#101013]/90 backdrop-blur-md p-1.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xl pointer-events-auto">
           <Tooltip content="Zoom in (+)" position="top">
             <button
               onClick={handleZoomIn}
@@ -780,7 +780,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
             ref={popoverRef}
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-80 bg-white/98 dark:bg-slate-900/98 text-slate-900 dark:text-white p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl backdrop-blur-xl animate-in zoom-in-95 duration-200"
           >
-            <div className="flex items-start justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex items-start justify-between pb-2 mb-3 border-b border-slate-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30">
                   <Shield className="w-4 h-4" />
@@ -822,7 +822,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+            <div className="mt-4 pt-3 border-t border-slate-200 dark:border-zinc-800 flex gap-2">
               <button
                 onClick={() => setSelectedNodeDetails(null)}
                 className="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors"
@@ -837,7 +837,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
 
       </>
       )}
-      <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#12151C] border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
+      <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#101013] border-t border-slate-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
         {network ? "Newest detections first · Dashed lines indicate open alerts" : projectedOrigins.length === 0
           ? "Location data unavailable. Sources are listed by IP."
           : `${dynamicAttackVectors.length} alerts include both source and target coordinates.`}

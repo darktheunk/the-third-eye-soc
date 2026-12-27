@@ -1,0 +1,23 @@
+.soc {
+  font-family: "Geist Variable", system-ui, sans-serif;
+}
+.soc :is(.font-mono, kbd) {
+  font-family: "Geist Mono Variable", monospace;
+}
+.soc :focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: -2px;
+}
+.soc main section > div > div {
+  min-width: 0;
+}
+.soc :is(header, aside) button svg[viewBox="0 0 36 28"] {
+  color: #0891b2;
+}
+.dark .soc :is(header, aside) button svg[viewBox="0 0 36 28"] {
+  color: #67e8f9;
+}
+@media print {
+  .soc { padding-left: 0; }
+  .soc > :is(aside, header) { display: none; }
+}

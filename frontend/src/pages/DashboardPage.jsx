@@ -1,3 +1,7 @@
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "./dashboard.css";
+import { AlertDrawer } from "../components/dashboard/AlertDrawer";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Navbar } from "../components/layout/Navbar";
@@ -41,6 +45,7 @@ const itemVariants = {
 };
 
 export const DashboardPage = () => {
+  const [selected, select] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
   const [toastMessage, setToastMessage] = useState(null);
   const [toastType, setToastType] = useState("success");
@@ -93,13 +98,14 @@ export const DashboardPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F6FA] dark:bg-[#0B0E14] text-slate-800 dark:text-[#E4E6EB] flex flex-col antialiased selection:bg-blue-500/20 selection:text-blue-500 transition-colors duration-300 relative">
+    <div className="soc xl:pl-52 min-h-screen bg-zinc-50 dark:bg-[#09090b] text-slate-800 dark:text-[#E4E6EB] flex flex-col antialiased selection:bg-blue-500/20 selection:text-blue-500 transition-colors duration-300 relative">
       
       {/* TOP NAVBAR */}
-      <Navbar activeTab={activeTab} onTabChange={setActiveTab} activeIncidents={open.length} alerts={available ? open : null} />
+      {selected && <AlertDrawer item={selected} close={() => select(null)} />}
+      <Navbar feed={available ? feed : []} onSelectThreat={select} activeTab={activeTab} onTabChange={setActiveTab} activeIncidents={open.length} alerts={available ? open : null} />
 
       {/* MAIN CONTENT WRAPPER */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-6 py-6 relative z-10">
         
         {/* PAGE HEADER TOOLBAR */}
         <PageHeader
@@ -125,15 +131,15 @@ export const DashboardPage = () => {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="space-y-6"
+            className="space-y-4"
           >
             {/* ROW OF 5 STAT CARDS */}
             <motion.section variants={itemVariants} aria-label="Security Operations Key Metrics">
-              <div className="grid grid-cols-2 lg:grid-cols-5 gap-px rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-200 dark:bg-slate-700">
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                 {stats.map((stat) => (
                   <StatCard
                     key={stat.id}
-                    stat={stat}
+                    stat={stat} trend={trend}
                     isLoading={isLoading}
                     onClick={
                       stat.id === "critical_incidents" ? () => setActiveTab("incidents") :
@@ -146,22 +152,19 @@ export const DashboardPage = () => {
 
             {/* TWO-COLUMN: GLOBAL THREAT MAP & LIVE THREAT FEED */}
             <motion.section variants={itemVariants} aria-label="Live Threat Map and Telemetry Feed">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                 
                 {/* Left (Larger): Global Threat Activity World Map */}
-                <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
+                <div className="lg:col-span-7 2xl:col-span-8 flex flex-col">
                   <WorldMapWidget key={hours} isLoading={isLoading} alerts={feed} />
                 </div>
 
                 {/* Right (Smaller): Live Threats Feed */}
-                <div className="lg:col-span-5 xl:col-span-4 flex flex-col">
+                <div className="lg:col-span-5 2xl:col-span-4 flex flex-col">
                   <ThreatFeed key={hours}
                     isLoading={isLoading}
                     items={feed}
-                    onSelectThreat={(threat) => {
-                      showToast(`Viewing alert ${threat.title} (${threat.source})`, "info");
-                    }}
-                  />
+                    onSelectThreat={select} />
                 </div>
 
               </div>
@@ -169,7 +172,7 @@ export const DashboardPage = () => {
 
             {/* BOTTOM ROW: THREE COLUMNS */}
             <motion.section variants={itemVariants} aria-label="Trend Analytics and Security Insights">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
                 
                 {/* Threat Trend 24h Area Chart */}
                 <div className="flex flex-col">
@@ -198,10 +201,10 @@ export const DashboardPage = () => {
 
         {/* AUXILIARY TAB VIEWS */}
         {(isLoading || available) && activeTab === "threat-feed" && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
               <div className="lg:col-span-5">
-                <ThreatFeed key={hours} isLoading={isLoading} items={feed} />
+                <ThreatFeed onSelectThreat={select} key={hours} isLoading={isLoading} items={feed} />
               </div>
               <div className="lg:col-span-7">
                 <WorldMapWidget key={hours} isLoading={isLoading} alerts={feed} />

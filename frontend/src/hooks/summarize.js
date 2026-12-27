@@ -30,7 +30,10 @@ const makeTrend = (alerts, now) => {
       const created = new Date(alert.created_at);
       return created >= start && created < end;
     });
+    const active = bucket.filter(alert => ["NEW", "INVESTIGATING"].includes(alert.status));
     return {
+      active: active.length,
+      critical: active.filter(alert => alert.severity === "CRITICAL").length,
       time: start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       threats: bucket.length,
       resolved: bucket.filter((alert) => alert.status === "RESOLVED").length,

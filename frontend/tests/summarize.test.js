@@ -17,6 +17,8 @@ test("open, critical and resolved counts use status and severity independently",
   assert.deepEqual(data.stats.map(stat => stat.value), [5, 2, 1, 2, 1]);
   assert.deepEqual(data.open.map(item => item.id), [1, 2]);
   assert.equal(data.feed[0].destination, "192.0.2.2:443");
+  assert.equal(data.trend.at(-1).active, 2);
+  assert.equal(data.trend.at(-1).critical, 1);
   assert.equal(data.trend.at(-1).resolved, 1);
   assert.equal(data.trend.reduce((sum, point) => sum + point.threats, 0), 4);
 });

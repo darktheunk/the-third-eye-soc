@@ -76,7 +76,7 @@ export function AIAssistantBot() {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 p-4 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl hover:shadow-blue-500/25 transition-all group flex items-center justify-center animate-bounce"
+        className="fixed bottom-6 right-6 z-50 p-4 rounded-full bg-cyan-800 hover:bg-cyan-700 text-white shadow-xl hover:shadow-cyan-500/25 transition-all group flex items-center justify-center"
         aria-label="Open AI Assistant"
       >
         <Bot className="w-6 h-6" />
@@ -86,7 +86,7 @@ export function AIAssistantBot() {
 
   return (
     <div 
-      className={`fixed z-50 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-[#1A1E27] shadow-2xl dark:shadow-blue-900/10 border border-slate-200 dark:border-slate-800 transition-all duration-300 ease-in-out ${
+      className={`fixed z-50 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col bg-white dark:bg-[#121216] shadow-2xl dark:shadow-cyan-900/10 border border-slate-200 dark:border-slate-800 transition-all duration-300 ease-in-out ${
         isExpanded 
           ? "bottom-4 right-4 w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] sm:w-[600px] sm:h-[800px] rounded-2xl" 
           : "bottom-4 right-4 w-[350px] h-[500px] rounded-2xl"
@@ -95,7 +95,7 @@ export function AIAssistantBot() {
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-[#12151C] rounded-t-2xl">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400">
+          <div className="p-2 rounded-xl bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
@@ -121,7 +121,7 @@ export function AIAssistantBot() {
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white dark:bg-[#1A1E27]">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white dark:bg-[#121216]">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -132,14 +132,14 @@ export function AIAssistantBot() {
                 ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" 
                 : msg.isError 
                   ? "bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400"
-                  : "bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400"
+                  : "bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400"
             }`}>
               {msg.role === "user" ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
             </div>
             <div
               className={`max-w-[80%] rounded-2xl p-3 text-sm ${
                 msg.role === "user"
-                  ? "bg-blue-600 text-white rounded-tr-sm"
+                  ? "bg-cyan-800 text-white rounded-tr-sm"
                   : msg.isError
                     ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/20 rounded-tl-sm"
                     : "bg-slate-50 dark:bg-[#12151C] border border-slate-100 dark:border-slate-800/80 text-slate-800 dark:text-slate-200 rounded-tl-sm"
@@ -152,11 +152,11 @@ export function AIAssistantBot() {
         
         {isLoading && (
           <div className="flex items-start gap-3">
-            <div className="shrink-0 p-1.5 rounded-lg bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400">
+            <div className="shrink-0 p-1.5 rounded-lg bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400">
               <Bot className="w-4 h-4" />
             </div>
             <div className="bg-slate-50 dark:bg-[#12151C] border border-slate-100 dark:border-slate-800/80 rounded-2xl rounded-tl-sm p-4 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-blue-600 dark:text-blue-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-cyan-600 dark:text-cyan-400" />
               <span className="text-xs text-slate-500 font-mono">Analyzing intelligence...</span>
             </div>
           </div>
@@ -165,20 +165,20 @@ export function AIAssistantBot() {
       </div>
 
       {/* Input Area */}
-      <div className="p-3 border-t border-slate-100 dark:border-slate-800/80 bg-white dark:bg-[#1A1E27] rounded-b-2xl">
+      <div className="p-3 border-t border-slate-100 dark:border-slate-800/80 bg-white dark:bg-[#121216] rounded-b-2xl">
         <form onSubmit={handleSubmit} className="relative flex items-center">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about live threats, IP intel, or mitigations..."
-            className="w-full bg-slate-50 dark:bg-[#12151C] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-sm rounded-xl py-3 pl-4 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+            className="w-full bg-slate-50 dark:bg-[#12151C] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-sm rounded-xl py-3 pl-4 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
             disabled={isLoading}
           />
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
-            className="absolute right-2 p-1.5 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-300 disabled:dark:bg-slate-700 text-white rounded-lg transition-colors"
+            className="absolute right-2 p-1.5 bg-cyan-800 hover:bg-cyan-700 disabled:bg-slate-300 disabled:dark:bg-slate-700 text-white rounded-lg transition-colors"
           >
             <Send className="w-4 h-4" />
           </button>
