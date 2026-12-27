@@ -103,7 +103,7 @@ def evaluate_flow(flow_data: dict, bot_name: str, bot_payload: dict):
         return None
 
 
-def evaluate_flow_fusion(flow_data: dict, bot_predictions: dict, db):
+def evaluate_flow_fusion(flow_data: dict, bot_predictions: dict, db, *, notify=True):
     """
     Score Fusion logic based on the bot predictions retrieved from Redis Event Bus.
     """
@@ -159,7 +159,8 @@ def evaluate_flow_fusion(flow_data: dict, bot_predictions: dict, db):
             )
             db.add(alert)
             print(f"[FUSION] ALERT created: {alert.alert_id} (Type: {display_attack_type})")
-            notification_service.notify_alert_background(alert)
+            if notify:
+                notification_service.notify_alert_background(alert)
             return alert
     
     # If benign (no malicious votes, or below threshold)

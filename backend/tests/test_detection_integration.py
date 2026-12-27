@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.skipif(os.getenv("RUN_DETECTION_TEST") != "1", reason="requires local Redis and frontend")
 def test_synthetic_dashboard_pipeline(monkeypatch):
+    import requests
     import redis
     import uvicorn
     from fastapi.testclient import TestClient
@@ -63,6 +64,8 @@ def test_synthetic_dashboard_pipeline(monkeypatch):
                 break
             time.sleep(0.05)
         assert server.started
+        initial = requests.get(f"{bot_registry.ai_service_url}/bots", timeout=5).json()
+        before = {bot["bot_name"]: bot for bot in initial}
         consumer.ensure_group()
         cache.expire(stream, 120)
         for name, packets, size, ms in [("control", 120, 84000, 20000), ("sample", 81258, 3943196, 1260)]:
@@ -75,6 +78,11 @@ def test_synthetic_dashboard_pipeline(monkeypatch):
             assert predictions["ddos_bot"]["malicious"] == (name == "sample")
             assert not predictions.get("beaconing_bot", {}).get("malicious")
             print(name, {k: (p["malicious"], p["confidence"]) for k, p in predictions.items()})
+        metrics = requests.get(f"{bot_registry.ai_service_url}/bots", timeout=5)
+        metrics.raise_for_status()
+        bots = {bot["bot_name"]: bot for bot in metrics.json()}
+        assert sum(bot["predictions_count"] - before[name]["predictions_count"] for name, bot in bots.items()) == 11
+        assert bots["ddos_bot"]["threats_detected"] - before["ddos_bot"]["threats_detected"] == 1
         entries = cache.xreadgroup(consumer.GROUP_NAME, consumer.CONSUMER_NAME, {stream: ">"}, count=2)
         with sessions() as db:
             for event_id, data in entries[0][1]:

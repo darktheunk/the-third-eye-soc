@@ -35,7 +35,11 @@ class BotRegistry:
             "exfiltration_bot"
         ]
 
-    def dispatch_to_bots(self, flow_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def eligible_bots(self, flow_data):
+        return [name for name in self.active_bots
+                if name != "beaconing_bot" or timing_sample(flow_data) is not None]
+
+    def dispatch_to_bots(self, flow_data: Dict[str, Any], *, only=None) -> List[Dict[str, Any]]:
         """
         Send a flow or aggregated window to all registered bots for inference.
         Returns a list of predictions.
@@ -65,8 +69,11 @@ class BotRegistry:
                 logger.error(f"Error dispatching to {bot_name}: {e}")
             return None
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=len(self.active_bots)) as executor:
-            results = executor.map(call_single_bot, self.active_bots)
+        bots = [name for name in self.eligible_bots(flow_data) if only is None or name in only]
+        if not bots:
+            return []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(bots)) as executor:
+            results = executor.map(call_single_bot, bots)
             for res in results:
                 if res:
                     predictions.append(res)

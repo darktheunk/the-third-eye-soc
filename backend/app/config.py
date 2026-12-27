@@ -17,6 +17,8 @@ class Settings:
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./test_threatlens.db")
 
     # --- Redis Streaming & Event Bus ---
+    REDIS_FLOW_ENABLED = os.getenv("REDIS_FLOW_ENABLED", "false").lower() == "true"
+    FLOW_STREAM = os.getenv("FLOW_STREAM", "soc:sql:flows:v1")
     REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
     REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
     REDIS_DB = int(os.getenv("REDIS_DB", "0"))

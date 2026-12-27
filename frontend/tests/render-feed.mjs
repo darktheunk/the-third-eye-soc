@@ -11,7 +11,7 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true },
 });
 try {
-  const { toFeedItem } = await vite.ssrLoadModule("/src/hooks/useSocData.js");
+  const { toFeedItem } = await vite.ssrLoadModule("/src/hooks/summarize.js");
   const { ThreatFeed } = await vite.ssrLoadModule("/src/components/dashboard/ThreatFeed.jsx");
   const items = alerts.map(toFeedItem);
   const markup = renderToStaticMarkup(React.createElement(ThreatFeed, { items, isLoading: false }));

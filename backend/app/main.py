@@ -103,6 +103,8 @@ async def flow_stream(websocket: WebSocket):
 
 from app.db.session import SessionLocal, get_db, Base, engine
 from app.services.pipeline import process_flows_pipeline
+from app.config import settings
+from app.streaming import flow_pipeline
 
 
 @app.on_event("startup")
@@ -121,5 +123,15 @@ async def start_background_tasks() -> None:
                 pass
             await asyncio.sleep(30)
 
-    asyncio.create_task(monitor())
-    asyncio.create_task(process_flows_pipeline())
+    pipeline = flow_pipeline.run if settings.REDIS_FLOW_ENABLED else process_flows_pipeline
+    app.state.tasks = [asyncio.create_task(monitor()), asyncio.create_task(pipeline())]
+
+
+@app.on_event("shutdown")
+async def stop_background_tasks():
+    for task in app.state.tasks:
+        task.cancel()
+    await asyncio.gather(*app.state.tasks, return_exceptions=True)
+    if settings.REDIS_FLOW_ENABLED and flow_pipeline.client.cache_info().currsize:
+        flow_pipeline.client().close()
+        flow_pipeline.client.cache_clear()
