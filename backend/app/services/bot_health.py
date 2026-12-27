@@ -4,13 +4,13 @@ from threading import Thread
 from time import perf_counter
 from typing import Any
 
-import os
 import requests
 
+from app.config import settings
 from app.db.models import BotMetric
 from app.db.session import SessionLocal
 
-AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "https://bots3-a8ta.onrender.com")
+AI_SERVICE_URL = settings.AI_SERVICE_URL
 
 SPECIALIST_BOTS = {
     "ddos_bot": "DDoS Detection",

@@ -1,6 +1,5 @@
 import math
 import requests
-import os
 from typing import Dict, Any, List
 from app.utils.logger import setup_logger
 from app.config import settings  # Load environment settings before constructing the registry.
@@ -26,7 +25,7 @@ def timing_sample(flow):
 
 class BotRegistry:
     def __init__(self):
-        self.ai_service_url = os.getenv("AI_SERVICE_URL", "https://bots3-a8ta.onrender.com")
+        self.ai_service_url = settings.AI_SERVICE_URL
         self.active_bots = [
             "ddos_bot",
             "beaconing_bot", 

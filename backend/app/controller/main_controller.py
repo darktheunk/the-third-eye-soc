@@ -3,15 +3,15 @@ Main Controller AI — Score Fusion.
 Consumes predictions from Redis Event Bus, fuses their scores,
 and if a threshold is crossed, generates a ThreatAlert.
 """
-import os
 import uuid
 import requests
 from datetime import datetime
+from app.config import settings
 from app.db.session import SessionLocal
 from app.db.models import ThreatAlert
 from app.notifications.service import notification_service
 
-AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "https://bots3-a8ta.onrender.com")
+AI_SERVICE_URL = settings.AI_SERVICE_URL
 CONFIDENCE_THRESHOLD = 0.65
 
 # All 6 specialist bots active for multi-bot threat detection

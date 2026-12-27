@@ -11,6 +11,8 @@ class Settings:
     API_HOST = os.getenv("API_HOST", "0.0.0.0")
     API_PORT = int(os.getenv("API_PORT", "8000"))
 
+    AI_SERVICE_URL = os.getenv("AI_SERVICE_URL", "https://cyber-threat-ai-bots.onrender.com").rstrip("/")
+
     # --- PostgreSQL Persistence ---
     DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./test_threatlens.db")
 
