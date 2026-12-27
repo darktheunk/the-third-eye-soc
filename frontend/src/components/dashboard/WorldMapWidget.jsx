@@ -1,5 +1,5 @@
 import { DetectionPaths } from "./DetectionPaths";
-import { coordinates, detectionsForMap } from "./detectionMap";
+import { mapEndpoints, detectionsForMap } from "./detectionMap";
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 import {
   Globe,
@@ -24,6 +24,7 @@ import { Tooltip } from "../common/Tooltip";
 
 const SVG_WIDTH = 960;
 const SVG_HEIGHT = 480;
+const severityColors = { Critical: "#f43f5e", High: "#f97316", Medium: "#0ea5e9", Low: "#64748b" };
 
 // Threat type color lookup per requirement:
 // Ransomware=blue (#3B82F6), Phishing=red (#EF4444), Brute Force=orange (#F97316), DDoS=yellow (#EAB308), Malware=green (#10B981), Benign=slate (#94A3B8)
@@ -49,10 +50,9 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
     const sources = new Map();
     const dynamicAttackVectors = [];
     for (const item of alerts) {
-      const evidence = item.raw.evidence;
-      const origin = coordinates(evidence, "source");
-      const target = coordinates(evidence, "target");
-      const color = threatTypeColors[item.attackType] || "#64748b";
+      const evidence = item.raw?.evidence;
+      const { origin, target, simulated } = mapEndpoints(item);
+      const color = threatTypeColors[item.attackType] || severityColors[item.severity] || "#3b82f6";
       const ip = item.source;
       if (!sources.has(ip)) {
         sources.set(ip, {
@@ -65,7 +65,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
       source.coordinates ??= origin;
       source.count++;
       if (origin && target) {
-        dynamicAttackVectors.push({ id: item.id, originCoords: origin, destCoords: target, color, threatType: item.attackType });
+        dynamicAttackVectors.push({ id: item.id, simulated, originCoords: origin, destCoords: target, color, threatType: item.attackType });
       }
     }
     const dynamicAttackOrigins = [...sources.values()].sort((a, b) => b.count - a.count);
@@ -292,8 +292,8 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
     return <MapSkeleton />;
   }
 
-  const network = view ? view === "network" : !projectedOrigins.length || !alerts[0]?.raw ||
-    !coordinates(alerts[0].raw.evidence, "source");
+  const network = view ? view === "network" : projectedOrigins.length === 0;
+  const demoCount = dynamicAttackVectors.filter(vector => vector.simulated).length;
 
   const regions = [
     "All Regions",
@@ -328,7 +328,13 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {alerts.length} detections · {projectedOrigins.length} of {dynamicAttackOrigins.length} sources located
+              {alerts.length} detections
+              {!network && ` · ${dynamicAttackVectors.length} routes`}
+              {!network && demoCount > 0 && (
+                <span className="ml-2 font-medium text-amber-700 dark:text-amber-300">
+                  {demoCount} simulated
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -496,6 +502,8 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
                     onMouseLeave={() => setHoveredVectorId(null)}
                     className="cursor-pointer"
                   >
+                    <title>{`${vector.threatType || "Detection"}${vector.simulated ? " (simulated route)" : ""}`}</title>
+                    <circle cx={vector.x2} cy={vector.y2} r="4" fill={vector.color} stroke="white" strokeWidth="1.5" />
                     {/* Background Faint Glow Path */}
                     <path
                       d={vector.pathData}
@@ -747,6 +755,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
             <button
               onClick={() => setShowAttackRoutes(!showAttackRoutes)}
               aria-label="Toggle attack trajectories"
+              aria-pressed={showAttackRoutes}
               className={`p-1.5 rounded-lg transition-colors ${
                 showAttackRoutes ? "text-blue-400 bg-blue-500/20" : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
               }`}
@@ -838,9 +847,17 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
       </>
       )}
       <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#101013] border-t border-slate-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
-        {network ? "Newest detections first · Dashed lines indicate open alerts" : projectedOrigins.length === 0
-          ? "Location data unavailable. Sources are listed by IP."
-          : `${dynamicAttackVectors.length} alerts include both source and target coordinates.`}
+        {network ? "Newest detections first · Dashed lines indicate open alerts"
+          : !showAttackRoutes ? "Trajectories hidden. Use the route toggle to show them."
+          : <>
+              {demoCount > 0 && <span>Demo routes use illustrative locations.</span>}
+              {dynamicAttackVectors.length < alerts.length && (
+                <span>{alerts.length - dynamicAttackVectors.length} missing endpoint locations · See Network paths</span>
+              )}
+              {!alerts.length && <span>No detections in the selected period.</span>}
+              {alerts.length > 0 && !demoCount && dynamicAttackVectors.length === alerts.length &&
+                "All routes use reported endpoint coordinates."}
+            </>}
       </div>
     </Container>
   );
