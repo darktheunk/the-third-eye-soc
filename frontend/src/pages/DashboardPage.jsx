@@ -119,6 +119,14 @@ export const DashboardPage = () => {
           onExport={handleExport}
         />
 
+        <div className="mb-4 flex flex-wrap justify-end items-center gap-2 text-xs">
+          <span>Requires the collector on this device</span>
+          <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener noreferrer"
+            className="rounded-lg border border-slate-400 px-3 py-2 font-semibold hover:underline">
+            Open local monitor ↗
+          </a>
+        </div>
+
         {error && (
           <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/30 dark:text-rose-200">
             {error}

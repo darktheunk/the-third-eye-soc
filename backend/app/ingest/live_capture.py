@@ -24,6 +24,7 @@ def parse_connections(output, uid):
                 continue
             yield {
                 "id": stats["sk"], "peer": str(peer), "port": int(port),
+                **{k: int(stats[k]) for k in ("segs_in", "segs_out") if k in stats},
                 "received": int(stats.get("bytes_received", 0)),
                 "sent": int(stats.get("bytes_sent", 0)),
             }

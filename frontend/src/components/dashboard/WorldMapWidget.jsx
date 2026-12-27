@@ -52,7 +52,8 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [], connections = 
     for (const item of alerts) {
       const evidence = item.raw?.evidence;
       const { origin, target, simulated } = mapEndpoints(item);
-      const color = threatTypeColors[item.attackType] || severityColors[item.severity] || "#3b82f6";
+      const color = item.review === "review" ? "#fbbf24"
+        : threatTypeColors[item.attackType] || severityColors[item.severity] || "#3b82f6";
       const ip = item.source;
       if (!sources.has(ip)) {
         sources.set(ip, {
@@ -62,6 +63,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [], connections = 
         });
       }
       const source = sources.get(ip);
+      if (item.review === "review") source.color = color;
       source.coordinates ??= origin;
       source.count++;
       if (origin && target) {
