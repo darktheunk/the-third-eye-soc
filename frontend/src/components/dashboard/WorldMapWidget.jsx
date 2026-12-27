@@ -38,7 +38,7 @@ const threatTypeColors = {
 };
 
 
-export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
+export const WorldMapWidget = ({ isLoading, alerts: records = [], connections = false }) => {
   const alerts = useMemo(() => detectionsForMap(records), [records]);
   const [view, setView] = useState(null);
   
@@ -303,7 +303,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
     } else if (region === "Europe & EMEA") {
       setZoomLevel(2.4);
       setPanOffset({ x: -40, y: 20 });
-    } else if (region === "Asia-Pacific (APAC)") {
+    } else if (region === "Indo-Pacific (IPAC)") {
       setZoomLevel(1.8);
       setPanOffset({ x: -280, y: 0 });
     } else if (region === "Latin America") {
@@ -323,7 +323,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
     "All Regions",
     "North America",
     "Europe & EMEA",
-    "Asia-Pacific (APAC)",
+    "Indo-Pacific (IPAC)",
     "Latin America",
   ];
 
@@ -331,7 +331,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
   return (
     <Container
       ref={dialogRef}
-      aria-label="Alert sources"
+      aria-label={connections ? "TCP peers" : "Alert sources"}
       onCancel={isFullscreen ? () => setIsFullscreen(false) : undefined}
       className={`flex flex-col overflow-hidden bg-white dark:bg-[#121216] text-slate-800 dark:text-slate-100 ${
         isFullscreen
@@ -348,11 +348,11 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-[15px] font-semibold text-slate-900 dark:text-[#fafafa] leading-none">
-                Alert sources
+                {connections ? "TCP peers" : "Alert sources"}
               </h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {alerts.length} detections
+              {alerts.length} {connections ? "connections" : "detections"}
               {!network && ` · ${dynamicAttackVectors.length} routes`}
               {!network && demoCount > 0 && (
                 <span className="ml-2 font-medium text-amber-700 dark:text-amber-300">
@@ -421,7 +421,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
         </div>
       </div>
 
-      {network ? <DetectionPaths alerts={alerts} fullscreen={isFullscreen} /> : (
+      {network ? <DetectionPaths alerts={alerts} fullscreen={isFullscreen} connections={connections} /> : (
       <>
       <div
         className={`relative isolate flex-1 bg-[#0a0b0f] overflow-hidden flex items-center justify-center select-none cursor-grab active:cursor-grabbing ${isFullscreen ? "min-h-0" : "min-h-[380px]"}`}
@@ -778,10 +778,10 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
             </button>
           </Tooltip>
 
-          <Tooltip content={showAttackRoutes ? "Hide attack trajectories" : "Show attack trajectories"} position="top">
+          <Tooltip content={showAttackRoutes ? "Hide trajectories" : "Show trajectories"} position="top">
             <button
               onClick={() => setShowAttackRoutes(!showAttackRoutes)}
-              aria-label="Toggle attack trajectories"
+              aria-label="Toggle trajectories"
               aria-pressed={showAttackRoutes}
               className={`p-1.5 rounded-lg transition-colors ${
                 showAttackRoutes ? "text-blue-400 bg-blue-500/20" : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
@@ -804,7 +804,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
             <div className="flex items-center gap-2 font-bold mb-1">
               <span>{hoveredOrigin.flag}</span>
               <span>{hoveredOrigin.country}</span>
-              <span className="font-mono text-amber-400">({hoveredOrigin.count.toLocaleString()} alerts)</span>
+              <span className="font-mono text-amber-400">({hoveredOrigin.count.toLocaleString()} {connections ? "connections" : "alerts"})</span>
             </div>
             <p className="text-[10px] text-slate-400 font-mono">Click dot for full forensic intelligence</p>
           </div>
@@ -837,7 +837,7 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
 
             <div className="space-y-2 text-xs font-mono">
               <div className="flex justify-between text-slate-400">
-                <span>Loaded alerts:</span>
+                <span>{connections ? "Connections:" : "Loaded alerts:"}</span>
                 <strong className="text-white font-bold">{selectedNodeDetails.count.toLocaleString()}</strong>
               </div>
               <div className="flex justify-between text-slate-400">
@@ -874,16 +874,16 @@ export const WorldMapWidget = ({ isLoading, alerts: records = [] }) => {
       </>
       )}
       <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#101013] border-t border-slate-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
-        {network ? "Newest detections first · Dashed lines indicate open alerts"
+        {network ? (connections ? "TCP peers ordered by total traffic" : "Newest detections first · Dashed lines indicate open alerts")
           : !showAttackRoutes ? "Trajectories hidden. Use the route toggle to show them."
           : <>
               {demoCount > 0 && <span>Demo routes use illustrative locations.</span>}
               {dynamicAttackVectors.length < alerts.length && (
                 <span>{alerts.length - dynamicAttackVectors.length} missing endpoint locations · See Network paths</span>
               )}
-              {!alerts.length && <span>No detections in the selected period.</span>}
+              {!alerts.length && <span>{connections ? "No incoming data on established connections." : "No detections in the selected period."}</span>}
               {alerts.length > 0 && !demoCount && dynamicAttackVectors.length === alerts.length &&
-                "All routes use reported endpoint coordinates."}
+                (connections ? "Estimated peer locations and configured laptop location." : "All routes use reported endpoint coordinates.")}
             </>}
       </div>
     </Container>

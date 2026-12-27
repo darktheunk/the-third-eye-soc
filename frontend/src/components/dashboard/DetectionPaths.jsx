@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 
-export function DetectionPaths({ alerts, fullscreen }) {
+export function DetectionPaths({ alerts, fullscreen, connections = false }) {
   return (
     <div className={`flex-1 overflow-auto custom-scrollbar ${fullscreen ? "min-h-0" : "max-h-[500px]"}`}>
       <div className="sticky top-0 z-10 flex justify-between px-5 py-3 bg-slate-50 dark:bg-slate-900 text-xs font-medium">
@@ -22,10 +22,10 @@ export function DetectionPaths({ alerts, fullscreen }) {
               <span className="max-w-[40%] break-all">{item.destination}</span>
             </div>
           </summary>
-          <div className="px-5 pb-3 text-sm break-words">{item.title} · {item.severity} · {item.status}</div>
+          <div className="px-5 pb-3 text-sm break-words">{item.title}{item.severity && ` · ${item.severity}`} · {item.status}</div>
         </details>
       ))}
-      {!alerts.length && <p className="p-5 text-sm">No detections in the loaded alerts.</p>}
+      {!alerts.length && <p className="p-5 text-sm">{connections ? "No incoming data on established connections." : "No detections in the loaded alerts."}</p>}
     </div>
   );
 }
