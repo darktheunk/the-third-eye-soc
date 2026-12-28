@@ -1,11 +1,17 @@
+import { useOperatorAccess } from "../../context/AuthContext";
+import { PipelineCheck } from "./PipelineCheck";
+
 export function SystemArchitectureView({ bots, isLoading }) {
+  const operator = useOperatorAccess();
   if (isLoading) return <p>Loading bot metrics…</p>;
-  if (!bots?.length) return <p>No bot metrics available.</p>;
+
   return (
     <section>
+      {operator && <PipelineCheck />}
+      {!bots?.length && <p>No bot metrics available.</p>}
       <h2 className="mb-4 font-medium">Last reported bot metrics</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {bots.map(bot => (
+        {bots?.map(bot => (
           <article key={bot.bot_name} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1A1E27] p-5">
             <h3 className="font-semibold">{bot.display_name || bot.bot_name}</h3>
             <dl className="mt-3 space-y-2 text-sm tabular-nums">
