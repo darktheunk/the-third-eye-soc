@@ -60,3 +60,14 @@ def screen_laptop_predictions(flow, predictions):
                                          and supported.get(name))}
         for name, vote in predictions.items()
     }
+
+
+def upload_review(flow, screened_vote, repeated):
+    """Escalation policy for cloud windows that already passed the local screen."""
+    if not screened_vote["malicious"]:
+        return None
+    if repeated:
+        return "sustained"
+    if flow.bytes_out >= 10_000_000 and screened_vote["confidence"] >= 0.95:
+        return "large"
+    return "observe"

@@ -66,3 +66,26 @@ mode dashboard counters increment once per committed prediction and
 screened positive result, starting from existing totals. AI service
 process counters remain independent. Keep Redis mode enabled on all
 instances to prevent legacy synchronization overwriting stored totals.
+
+### Cloud upload alerts
+
+A laptop window qualifies for upload review when both directions have data,
+combined traffic reaches 250,000 bytes, sent bytes are at least 10 times
+received bytes, and the outbound model votes positive with a score of at
+least 0.80. The cloud worker applies an additional check before escalation.
+
+- An isolated qualifying upload normally appears as a resolved **Upload
+  observation**. It counts as a prediction. It does not increment the
+  exfiltration detection count or trigger an upload notification.
+- Two consecutive qualifying windows for the same account can trigger an
+  alert on the second window. Redis links accepted submissions less than
+  75 seconds apart. The earlier window must have completed screening.
+  A gap or intervening normal window breaks the sequence.
+- A qualifying upload of at least 10,000,000 sent bytes with a model score
+  of at least 0.95 can trigger an immediate alert.
+
+These thresholds are provisional. Short transfers can be missed, normal
+backups can still qualify, and two devices sharing an account can contribute
+to the same sequence. A Redis reset or out-of-order processing may prevent
+correlation. Review the evidence before classifying an incident. The TCP
+rate check and the local per-socket review remain independent.

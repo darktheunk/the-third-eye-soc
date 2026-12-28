@@ -18,7 +18,7 @@ from app.db.models import NetworkFlow, BotMetric
 from app.services.bot_health import SPECIALIST_BOTS
 from app.db.session import SessionLocal
 from app.schemas.flow import NetworkFlowCreate
-from app.ingest.local_review import screen_laptop_predictions
+from app.ingest.local_review import screen_laptop_predictions, upload_review
 from app.streaming.redis_client import get_redis_client
 
 log = logging.getLogger(__name__)
@@ -39,10 +39,12 @@ def enqueue_window(user_id, flow):
     stream = settings.FLOW_STREAM
     return client().eval("""
         if redis.call('EXISTS', KEYS[2]) == 1 then return false end
-        local id = redis.call('XADD', KEYS[1], '*', 'flow', ARGV[1])
+        local prior = redis.call('GET', KEYS[3]) or ''
+        local id = redis.call('XADD', KEYS[1], '*', 'flow', ARGV[1], 'previous', prior)
+        redis.call('SET', KEYS[3], id, 'EX', 75)
         redis.call('SET', KEYS[2], id, 'EX', 30)
         return id
-    """, 2, stream, f"{stream}:rate:{user_id}", flow.model_dump_json())
+    """, 3, stream, f"{stream}:rate:{user_id}", f"{stream}:prior:{user_id}", flow.model_dump_json())
 
 
 def record_predictions(db, predictions):
@@ -120,6 +122,7 @@ def process_entry(cache, event_id, data):
     flow = NetworkFlowCreate.model_validate_json(data["flow"])
     payload = flow.model_dump()
     pending_alert = None
+    upload_candidate = False
     with SessionLocal.begin() as db:
         # Reserve the unique flow ID before inference, including on redelivery.
         if not db.query(NetworkFlow.id).filter_by(flow_id=flow.flow_id).first():
@@ -133,11 +136,27 @@ def process_entry(cache, event_id, data):
             laptop = (flow.extra_metadata or {}).get("source") == "laptop_totals"
             if laptop:
                 predictions = screen_laptop_predictions(flow, predictions)
+                outbound = predictions["exfiltration_bot"]
+                upload_candidate = outbound["malicious"]
+                prior = data.get("previous")
+                repeated = bool(upload_candidate and prior and cache.exists(
+                    f"{settings.FLOW_STREAM}:upload:{prior}"))
+                reason = upload_review(flow, outbound, repeated)
+                outbound["malicious"] = reason in ("sustained", "large")
             alert = evaluate_flow_fusion(payload, predictions, db, notify=False)
             if laptop:
                 if alert.status == "RESOLVED":
                     alert.description = "No laptop review threshold was met in this window."
                 alert.evidence = {**alert.evidence, "source": "laptop_totals"}
+                if upload_candidate:
+                    alert.evidence["upload_review"] = reason
+                    if alert.status == "RESOLVED":
+                        alert.title = "Upload observation"
+                        alert.description = "One upload-heavy window. Watching for repeated activity."
+                    elif outbound["malicious"]:
+                        alert.description = ("Repeated upload-heavy windows." if repeated else
+                                             "Large upload with a high model score.") + (
+                            " Review expected transfers and backups. These totals cannot confirm data loss.")
                 alert.title = "Laptop TCP · " + alert.title
             record_predictions(db, predictions)
             db.flush()
@@ -149,6 +168,8 @@ def process_entry(cache, event_id, data):
             notification_service.notify_alert_background(pending_alert)
         except Exception:
             log.error("Notification dispatch failed for committed event %s", event_id)
+    if upload_candidate:
+        cache.set(f"{settings.FLOW_STREAM}:upload:{event_id}", "1", ex=600)
     finish(cache, event_id)
 
 

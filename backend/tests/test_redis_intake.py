@@ -139,6 +139,26 @@ def test_redis_sql_pipeline(api, monkeypatch, tmp_path):
         with sessions() as db:
             assert sum(m.predictions_count for m in db.query(BotMetric)) == 12
             assert db.query(BotMetric).filter_by(bot_name="ddos_bot").one().threats_detected >= 1
+        # Replay the aggregate counts and model score of a short upload.
+        votes = {"exfiltration_bot": {"malicious": True, "confidence": 0.83, "category": "Data Exfiltration"},
+                 "ddos_bot": {"malicious": False, "confidence": 0.9}}
+        notify.reset_mock()
+        with monkeypatch.context() as upload:
+            upload.setattr(pipeline, "collect_predictions", lambda *_: {k: v.copy() for k, v in votes.items()})
+            for index in range(2):
+                cache.delete(stream + ":rate:test")
+                window = dict(WINDOW, window_id=uuid.uuid4().hex, duration=33.1396,
+                              bytes_in=31174, bytes_out=1011783)
+                assert api.post("/api/flows/laptop", json=window).status_code == 202
+                pipeline.consume(cache, "second", "0-0")
+                assert notify.call_count == index
+                with sessions() as db:
+                    metric = db.query(BotMetric).filter_by(bot_name="exfiltration_bot").one()
+                    assert metric.threats_detected == index
+            records = api.get("/api/alerts").json()
+            assert any(a["status"] == "RESOLVED" and a["evidence"].get("upload_review") == "observe"
+                       for a in records)
+            assert notify.call_args.args[0].evidence["upload_review"] == "sustained"
         bad = cache.xadd(stream, {"flow": "invalid"})
         pipeline.consume(cache, "first", "0-0")
         cache.xclaim(stream, pipeline.GROUP, "first", 0, [bad], idle=61000,
@@ -147,7 +167,8 @@ def test_redis_sql_pipeline(api, monkeypatch, tmp_path):
         assert cache.xrange(stream + ":failed")[0][1]["event_id"] == bad
         assert cache.xpending(stream, pipeline.GROUP)["pending"] == 0
     finally:
-        cache.delete(stream, stream + ":failed", stream + ":rate:test")
+        for key in cache.scan_iter(match=stream + "*"):
+            cache.delete(key)
         cache.close()
         engine.dispose()
 
@@ -194,3 +215,23 @@ def test_aggregate_thresholds():
     busy = quiet.model_copy(update={"pkts_in": 400000, "bytes_out": 900000})
     assert all(v["malicious"] for v in screen_laptop_predictions(busy, votes).values())
     assert not screen_laptop_predictions(busy.model_copy(update={"bytes_in": 0}), votes)["exfiltration_bot"]["malicious"]
+
+
+@pytest.mark.parametrize("sent,score,repeated,expected", [
+    (1011783, 0.83, False, "observe"),
+    (1011783, 0.83, True, "sustained"),
+    (10000000, 0.94, False, "observe"),
+    (9999999, 0.99, False, "observe"),
+    (10000000, 0.95, False, "large"),
+    (10000000, 0.79, True, None),
+])
+def test_upload_escalation(sent, score, repeated, expected):
+    from app.ingest.local_review import screen_laptop_predictions, upload_review
+    from app.schemas.flow import LaptopWindow
+
+    window = LaptopWindow(**dict(WINDOW, bytes_in=31174, bytes_out=sent)).as_flow()
+    votes = {"exfiltration_bot": dict(malicious=True, confidence=score),
+             "ddos_bot": dict(malicious=True, confidence=0.9)}
+    screened = screen_laptop_predictions(window.model_copy(update={"pkts_in": 400000}), votes)
+    assert screened["ddos_bot"]["malicious"]
+    assert upload_review(window, screened["exfiltration_bot"], repeated) == expected
