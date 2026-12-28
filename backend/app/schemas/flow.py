@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from typing import Optional, Dict, Any
 from datetime import datetime
 
@@ -34,6 +34,25 @@ class NetworkFlowResponse(NetworkFlowBase):
         from_attributes = True
 
 
+class SocketSummary(BaseModel):
+    """Account-level counts only. Never accept peer identifiers or free text."""
+    model_config = {"extra": "forbid", "strict": True, "allow_inf_nan": False}
+    sockets_seen: int = Field(ge=1, le=6100)
+    new_sockets: int = Field(ge=0, le=6000)
+    unique_peers: int = Field(ge=1, le=6100)
+    mean_observed_seconds: float = Field(ge=0, le=60)
+    peak_segments_per_second: float = Field(ge=0, le=2**32)
+    segment_rate_stddev: float = Field(ge=0, le=2**32)
+    samples: int = Field(ge=2, le=61)
+    truncated: bool
+
+    @model_validator(mode="after")
+    def check_counts(self):
+        if self.unique_peers > self.sockets_seen or self.new_sockets > self.sockets_seen:
+            raise ValueError("Inconsistent socket counts")
+        return self
+
+
 class LaptopWindow(BaseModel):
     """Only window totals can cross the laptop intake boundary."""
     model_config = {"extra": "forbid", "strict": True}
@@ -44,9 +63,14 @@ class LaptopWindow(BaseModel):
     pkts_in: int = Field(ge=0, le=2**31 - 1)
     pkts_out: int = Field(ge=0, le=2**31 - 1)
 
+    summary: Optional[SocketSummary] = None
+
     def as_flow(self):
+        metadata = {"source": "laptop_totals"}
+        if self.summary is not None:
+            metadata["summary"] = self.summary.model_dump()
         return NetworkFlowCreate(
             flow_id="laptop-" + self.window_id, src_ip="0.0.0.0", dst_ip="0.0.0.0",
-            src_port=0, dst_port=0, tcp_flags=None, extra_metadata={"source": "laptop_totals"},
-            **self.model_dump(exclude={"window_id"}),
+            src_port=0, dst_port=0, tcp_flags=None, extra_metadata=metadata,
+            **self.model_dump(exclude={"window_id", "summary"}),
         )

@@ -54,3 +54,22 @@ def test_segment_rate_uses_only_valid_deltas():
     review_rates([current], [old], 3, bot)
     bot.predict_batch.assert_called_once_with([dict(duration=3, total_packets=30000, total_bytes=3000000)])
     assert current["rate_review"] == "review"
+
+
+def test_namespace_stats_and_reset(tmp_path):
+    from app.ingest.live_capture import system_counters, system_interval
+
+    assert system_counters(tmp_path) is None
+    (tmp_path / "snmp").write_text(
+        "Tcp: ActiveOpens PassiveOpens AttemptFails EstabResets OutRsts RetransSegs InSegs OutSegs\n"
+        "Tcp: 8 7 6 5 4 3 2 1\nUdp: InDatagrams OutDatagrams\nUdp: 11 12\n"
+    )
+    (tmp_path / "snmp6").write_text("Udp6InDatagrams 3\nUdp6OutDatagrams 4\n")
+    current = system_counters(tmp_path)
+    assert current["InDatagrams"] == 14 and current["OutDatagrams"] == 16
+    prior = dict(current, AttemptFails=4, OutRsts=3)
+    assert system_interval(current, prior, 3)["AttemptFails"] == 2
+    assert system_interval(current, prior, 3)["OutRsts"] == 1
+    assert system_interval(prior, current, 3) is None
+    assert system_interval(current, prior, 13) is None
+    assert system_interval(current, None, 3) is None

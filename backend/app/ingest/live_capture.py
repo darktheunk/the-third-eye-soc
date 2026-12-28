@@ -60,3 +60,37 @@ def snapshot(database):
     for row in visible:
         row["location"] = locate(database, row["peer"])
     return {"connections": visible, "total": len(rows), "time": time.time()}
+
+
+def system_counters(root=None):
+    """Namespace-wide Linux counters. Never use these for per-user inference."""
+    from pathlib import Path
+    root = Path("/proc/net") if root is None else root
+    try:
+        lines = (root / "snmp").read_text().splitlines()
+        tables = {}
+        for header, values in zip(lines[::2], lines[1::2]):
+            fields, counts = header.split(), values.split()
+            if fields[0] == counts[0] and fields[0] in ("Tcp:", "Udp:"):
+                tables[fields[0]] = dict(zip(fields[1:], map(int, counts[1:]), strict=True))
+        tcp, udp = tables["Tcp:"], tables["Udp:"]
+        result = {name: tcp[name] for name in (
+            "ActiveOpens", "PassiveOpens", "AttemptFails", "EstabResets",
+            "OutRsts", "RetransSegs", "InSegs", "OutSegs",
+        )}
+        ipv6 = root / "snmp6"
+        extra = dict(line.split() for line in ipv6.read_text().splitlines()) if ipv6.exists() else {}
+        for key in ("InDatagrams", "OutDatagrams"):
+            result[key] = udp[key] + int(extra.get("Udp6" + key, 0))
+        return result
+    except (OSError, ValueError, IndexError, KeyError):
+        return None
+
+
+def system_interval(current, prior, elapsed):
+    if not current or not prior or not 1 <= elapsed <= 12 or current.keys() != prior.keys():
+        return None
+    changes = {key: value - prior[key] for key, value in current.items()}
+    if any(value < 0 for value in changes.values()):
+        return None
+    return {"seconds": round(elapsed, 2), **changes}

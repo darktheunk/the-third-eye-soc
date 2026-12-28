@@ -1,0 +1,12 @@
+[
+  {
+    "file": "Syn.csv",
+    "url": "https://huggingface.co/datasets/baalajimaestro/CICDDoS2019/resolve/1b3677ee26ba69caa5a9c1ba91cc75cec7ad976e/01-12/Syn.csv",
+    "sha256": "05a272a7005be14262d3929ad16877db42fc74a03032a3a5b58d0230ab08896a"
+  },
+  {
+    "file": "UDPLag.csv",
+    "url": "https://huggingface.co/datasets/baalajimaestro/CICDDoS2019/resolve/1b3677ee26ba69caa5a9c1ba91cc75cec7ad976e/01-12/UDPLag.csv",
+    "sha256": "f67708a8462509932759ffed7eb92dca0f423267609d1be38a461708d4ea5b7e"
+  }
+]

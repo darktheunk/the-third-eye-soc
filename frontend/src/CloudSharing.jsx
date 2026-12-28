@@ -6,6 +6,7 @@ const dashboard = import.meta.env.VITE_DASHBOARD_ORIGIN || "https://the-third-ey
 export function CloudSharing({ sample }) {
   const link = useRef(null);
   const [message, setMessage] = useState("");
+  const [extended, setExtended] = useState(false);
   const [active, setActive] = useState(false);
 
   function stop(reason = "Sharing stopped.") {
@@ -36,7 +37,7 @@ export function CloudSharing({ sample }) {
 
   function start() {
     const {port1, port2} = new MessageChannel();
-    const current = {port: port1, collect: windowCollector(), ready: false};
+    const current = {port: port1, collect: windowCollector({extended}), ready: false};
     link.current = current;
     setActive(true);
     setMessage("Connecting to dashboard…");
@@ -59,6 +60,12 @@ export function CloudSharing({ sample }) {
   return <section className="rounded-xl border border-cyan-800 p-4 text-sm space-y-2">
     <h2 className="font-semibold">Optional cloud monitoring</h2>
     <p>Share TCP byte and segment totals every 30 seconds with {dashboard}. The SOC stores active windows and analysis. Peer addresses, ports and locations stay here.</p>
+    <label className="flex gap-2 items-start">
+      <input type="checkbox" className="mt-1" checked={extended} disabled={active}
+        onChange={event => setExtended(event.target.checked)} />
+      Include socket and peer counts, observed duration, segment rate variation and sample coverage.
+      System counters always stay local.
+    </label>
     <button className="rounded-lg bg-cyan-800 px-4 py-2" onClick={() => active ? stop() : start()}>
       {active ? "Stop sharing" : "Start sharing"}
     </button>

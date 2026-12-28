@@ -235,3 +235,19 @@ def test_upload_escalation(sent, score, repeated, expected):
     screened = screen_laptop_predictions(window.model_copy(update={"pkts_in": 400000}), votes)
     assert screened["ddos_bot"]["malicious"]
     assert upload_review(window, screened["exfiltration_bot"], repeated) == expected
+
+
+def test_optional_summary_is_numeric_only(api, monkeypatch):
+    summary = dict(sockets_seen=8, unique_peers=3, new_sockets=2, samples=11,
+                   mean_observed_seconds=14.2, peak_segments_per_second=22.1,
+                   segment_rate_stddev=3.1, truncated=False)
+    enqueue = Mock(return_value="1-0")
+    monkeypatch.setattr(pipeline, "enqueue_window", enqueue)
+    for invalid in [dict(peer="private"), dict(unique_peers=10), dict(new_sockets="2"),
+                    dict(system={"OutRsts": 2}), dict(samples=-1)]:
+        assert api.post("/api/flows/laptop", json=dict(WINDOW, summary={**summary, **invalid})).status_code == 422
+    enqueue.assert_not_called()
+    assert api.post("/api/flows/laptop", json=dict(WINDOW, summary=summary)).status_code == 202
+    assert enqueue.call_args.args[1].extra_metadata == {"source": "laptop_totals", "summary": summary}
+    assert api.post("/api/flows/laptop", json=WINDOW).status_code == 202
+    assert enqueue.call_args.args[1].extra_metadata == {"source": "laptop_totals"}

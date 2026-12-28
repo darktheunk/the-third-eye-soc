@@ -1,126 +1,142 @@
-#!/usr/bin/env python3
-"""
-AI-Powered Cyber Threat Detection System - External Dataset Importer & Normalizer
-=================================================================================
-Maps and normalizes standard cybersecurity research benchmarks (CIC-IDS2017/2018,
-CTU-13, UNSW-NB15) into the standard Supabase `network_flows` schema.
-
-Usage:
-  python3 import_external_datasets.py --dataset cicids --input cicids2017_sample.csv --output converted_flows.csv
-"""
-
-import os
-import sys
-import csv
-import json
+"""Prepare CIC-IDS2017 machine-learning CSVs offline. Never writes to a database."""
 import argparse
-from typing import Dict, Any
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
 
-# Column mappings for CIC-IDS2017 / 2018 -> Standard Schema
-CICIDS_MAPPING = {
+import numpy as np
+import pandas as pd
+
+COLUMNS = {
     "Destination Port": "dst_port",
-    "Flow Duration": "duration", # microsec -> convert to sec
+    "Flow Duration": "duration_us",
     "Total Fwd Packets": "pkts_out",
     "Total Backward Packets": "pkts_in",
     "Total Length of Fwd Packets": "bytes_out",
     "Total Length of Bwd Packets": "bytes_in",
-    "Flow Bytes/s": "flow_rate_bps",
-    "Flow Packets/s": "packet_rate_pps",
-    "Label": "attack_type"
+    "SYN Flag Count": "syn_count",
+    "ACK Flag Count": "ack_count",
+    "RST Flag Count": "rst_count",
+    "Label": "original_label",
+}
+FEATURES = [v for v in COLUMNS.values() if v != "original_label"]
+LABELS = {
+    "BENIGN": "BENIGN", "DDOS": "DDOS", "PORTSCAN": "PORT_SCAN",
+    "BOT": "BOT", "INFILTRATION": "INFILTRATION", "HEARTBLEED": "HEARTBLEED",
+    "FTP-PATATOR": "FTP_PATATOR", "SSH-PATATOR": "SSH_PATATOR",
+    "DOS HULK": "DOS_HULK", "DOS GOLDENEYE": "DOS_GOLDENEYE",
+    "DOS SLOWLORIS": "DOS_SLOWLORIS", "DOS SLOWHTTPTEST": "DOS_SLOWHTTPTEST",
+    "WEB ATTACK BRUTE FORCE": "WEB_BRUTE_FORCE", "WEB ATTACK XSS": "WEB_XSS",
+    "WEB ATTACK SQL INJECTION": "WEB_SQL_INJECTION",
 }
 
-# Column mappings for UNSW-NB15 -> Standard Schema
-UNSW_MAPPING = {
-    "srcip": "src_ip",
-    "dstip": "dst_ip",
-    "sport": "src_port",
-    "dsport": "dst_port",
-    "proto": "protocol",
-    "dur": "duration",
-    "sbytes": "bytes_out",
-    "dbytes": "bytes_in",
-    "spkts": "pkts_out",
-    "dpkts": "pkts_in",
-    "attack_cat": "attack_type",
-    "label": "is_attack"
-}
 
-def normalize_attack_label(raw_label: str) -> str:
-    """Standardizes external dataset labels to system taxonomy."""
-    lbl = raw_label.strip().upper()
-    if "BENIGN" in lbl or "NORMAL" in lbl:
-        return "BENIGN"
-    elif "SYN" in lbl or "DOS" in lbl or "DDOS" in lbl:
-        return "DDOS_SYN_FLOOD"
-    elif "PORT" in lbl or "SCAN" in lbl or "PROBE" in lbl:
-        return "PORT_SCAN_VERTICAL"
-    elif "BOT" in lbl or "C2" in lbl or "BEACON" in lbl:
-        return "C2_BEACONING"
-    elif "INFILTRATION" in lbl or "EXFILTRATION" in lbl or "BACKDOOR" in lbl:
-        return "DATA_EXFILTRATION"
-    elif "SLOWLORIS" in lbl:
-        return "DOS_SLOWLORIS"
-    return "ATTACK_OTHER"
+def checksum(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
-def convert_cicids_row(row: Dict[str, str], idx: int) -> Dict[str, Any]:
-    duration_us = float(row.get("Flow Duration", row.get(" Flow Duration", 1000)))
-    duration_s = round(duration_us / 1_000_000.0, 4)
-    bytes_out = int(float(row.get("Total Length of Fwd Packets", row.get(" Total Length of Fwd Packets", 0))))
-    bytes_in = int(float(row.get("Total Length of Bwd Packets", row.get(" Total Length of Bwd Packets", 0))))
-    pkts_out = int(float(row.get("Total Fwd Packets", row.get(" Total Fwd Packets", 1))))
-    pkts_in = int(float(row.get("Total Backward Packets", row.get(" Total Backward Packets", 0))))
-    raw_label = row.get("Label", row.get(" Label", "BENIGN"))
-    attack_type = normalize_attack_label(raw_label)
 
-    return {
-        "flow_id": f"cicids_flow_{idx:06d}",
-        "src_ip": row.get("Source IP", row.get(" Source IP", "192.168.1.10")),
-        "dst_ip": row.get("Destination IP", row.get(" Destination IP", "10.0.0.1")),
-        "src_port": int(row.get("Source Port", row.get(" Source Port", 40000))),
-        "dst_port": int(row.get("Destination Port", row.get(" Destination Port", 80))),
-        "protocol": "TCP",
-        "duration": max(0.0001, duration_s),
-        "bytes_in": bytes_in,
-        "bytes_out": bytes_out,
-        "pkts_in": pkts_in,
-        "pkts_out": pkts_out,
-        "tcp_flags": "SYN-ACK",
-        "flow_rate_bps": round(((bytes_in + bytes_out) * 8.0) / max(0.0001, duration_s), 2),
-        "packet_rate_pps": round((pkts_in + pkts_out) / max(0.0001, duration_s), 2),
-        "entropy": 3.4,
-        "ja3_hash": None,
-        "is_attack": attack_type != "BENIGN",
-        "attack_type": attack_type
-    }
+def read_capture(path):
+    # This mirror encodes web attack separators as UTF-8 replacement characters.
+    df = pd.read_csv(path, encoding="utf-8-sig", skipinitialspace=True, low_memory=False,
+                     usecols=lambda name: name.strip() in COLUMNS)
+    df.columns = [COLUMNS[name.strip()] for name in df.columns]
+    missing = set(COLUMNS.values()) - set(df)
+    if missing:
+        raise ValueError(f"{path.name}: missing {sorted(missing)}")
+    raw = df.original_label.astype("string").str.strip()
+    labels = raw.str.upper().str.replace(r"[^A-Z0-9]+", " ", regex=True).str.strip()
+    df["attack_type"] = labels.map({k.replace("-", " "): v for k, v in LABELS.items()})
+    unknown = raw[df.attack_type.isna() & raw.notna()].unique()
+    if len(unknown):
+        raise ValueError(f"{path.name}: unknown labels {list(unknown[:5])}")
+    df["original_label"] = raw
+    valid = df.attack_type.notna()
+    for col in FEATURES:
+        values = pd.to_numeric(df[col], errors="coerce")
+        valid &= values.between(0, 2**53 - 1) & values.mod(1).eq(0)
+        df[col] = values
+    valid &= df.dst_port.le(65535) & (df.pkts_out + df.pkts_in).gt(0)
+    invalid = int((~valid).sum())
+    zero = int((valid & df.duration_us.eq(0)).sum())
+    df = df.loc[valid & df.duration_us.gt(0)].copy()
+    df[FEATURES] = df[FEATURES].astype("int64")
+    df["source_file"] = path.name
+    df["source_row"] = df.index + 2
+    return df, {"rows": len(valid), "invalid": invalid, "zero_duration": zero,
+                "sha256": checksum(path)}
+
+
+def prepare(paths):
+    frames, sources = [], {}
+    for path in paths:
+        frame, sources[path.name] = read_capture(path)
+        print(path.name, sources[path.name]["rows"], flush=True)
+        frames.append(frame)
+    data = pd.concat(frames, ignore_index=True)
+    del frames
+    if data.empty:
+        raise ValueError("No usable flows")
+    data["attack_type"] = data.attack_type.astype("category")
+    data["source_file"] = data.source_file.astype("category")
+    data["original_label"] = data.original_label.astype("category")
+    # Count duplicates in the selected feature space, not the full 79-column capture.
+    size = len(data)
+    data = data.drop_duplicates(FEATURES + ["attack_type"]).copy()
+    duplicates = size - len(data)
+    conflicts = data.duplicated(FEATURES, keep=False)
+    data["label_conflict"] = conflicts
+    data["duration"] = data.duration_us / 1_000_000
+    data["total_packets"] = data.pkts_in + data.pkts_out
+    data["total_bytes"] = data.bytes_in + data.bytes_out
+    data["packet_rate_pps"] = data.total_packets / data.duration
+    data["flow_rate_bps"] = 8 * data.total_bytes / data.duration
+    data["is_attack"] = data.attack_type.ne("BENIGN").astype("int8")
+    # Group on the three shared DDoS inputs, independent of labels and file order.
+    groups = data[["duration_us", "total_packets", "total_bytes"]]
+    bucket = pd.util.hash_pandas_object(groups, index=False) % 100
+    data["split"] = np.select([conflicts, bucket < 70, bucket < 85],
+                              ["conflicts", "train", "validation"], default="test")
+    report = {"sources": sources, "input_rows": sum(x["rows"] for x in sources.values()),
+              "duplicates": duplicates, "conflict_rows": int(conflicts.sum()),
+              "usable": len(data) - int(conflicts.sum()), "pandas": pd.__version__,
+              "counts": {name: dict(Counter(group.attack_type))
+                         for name, group in data.groupby("split")}}
+    return data, report
+
 
 def main():
-    parser = argparse.ArgumentParser(description="External Dataset Importer & Converter")
-    parser.add_argument("--dataset", choices=["cicids", "unsw"], required=True)
-    parser.add_argument("--input", required=True, help="Path to input raw CSV file")
-    parser.add_argument("--output", required=True, help="Path to output converted CSV file")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", choices=["cicids"], default="cicids")
+    parser.add_argument("--input", type=Path, default=Path("data/raw/cicids2017"))
+    parser.add_argument("--output", type=Path, default=Path("data/processed/cicids2017"))
     args = parser.parse_args()
+    paths = sorted(args.input.glob("*.csv")) if args.input.is_dir() else [args.input]
+    if not paths or not all(p.is_file() for p in paths):
+        parser.error("No input CSVs found")
+    dest = args.output
+    if dest.suffix.lower() == ".csv":
+        if dest.resolve() in {p.resolve() for p in paths}:
+            parser.error("Refusing to overwrite an input CSV")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        data, report = prepare(paths)
+        data.to_csv(dest, index=False)
+    else:
+        if dest.resolve() == args.input.resolve():
+            parser.error("Keep the output directory separate from raw inputs")
+        dest.mkdir(parents=True, exist_ok=True)
+        data, report = prepare(paths)
+        for split in ("train", "validation", "test", "conflicts"):
+            subset = data.loc[data.split == split]
+            print(split, len(subset), flush=True)
+            subset.to_csv(dest / f"{split}.csv", index=False, chunksize=50000)
+        (dest / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    print("Usable:", report["usable"])
 
-    print(f"Loading {args.dataset.upper()} dataset from: {args.input}...")
-    if not os.path.exists(args.input):
-        print(f"Error: {args.input} does not exist.")
-        sys.exit(1)
-
-    converted = []
-    with open(args.input, "r", encoding="utf-8", errors="ignore") as fp:
-        reader = csv.DictReader(fp)
-        for idx, row in enumerate(reader, 1):
-            if args.dataset == "cicids":
-                rec = convert_cicids_row(row, idx)
-            converted.append(rec)
-
-    print(f"Converted {len(converted)} records into standard system format.")
-    if converted:
-        keys = list(converted[0].keys())
-        with open(args.output, "w", newline="", encoding="utf-8") as fp:
-            writer = csv.DictWriter(fp, fieldnames=keys)
-            writer.writeheader()
-            writer.writerows(converted)
-        print(f"Saved standardized dataset to: {args.output}")
 
 if __name__ == "__main__":
     main()

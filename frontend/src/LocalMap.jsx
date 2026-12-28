@@ -1,3 +1,6 @@
+import { ActivityRecorder } from "./ActivityRecorder";
+import { windowCollector } from "./laptopWindow";
+import { TrafficStats } from "./TrafficStats";
 import { CloudSharing } from "./CloudSharing";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,14 +14,17 @@ const bytes = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MiB"
 const labels = { limited: "Limited data", review: "Review", unflagged: "No flag" };
 
 export function LocalMap() {
+  const recorder = React.useRef(null);
   const [running, setRunning] = useState(true);
   const [data, setData] = useState(null);
   const [feed, setFeed] = useState({ active: new Set(), events: [] });
+  const [windowStats, setWindowStats] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!running) return;
     const controller = new AbortController();
+    const collect = windowCollector({extended: true});
     let timer;
     async function poll() {
       try {
@@ -28,6 +34,9 @@ export function LocalMap() {
         if (!response.ok) throw new Error("Socket statistics unavailable. Check the local collector.");
         const sample = await response.json();
         if (controller.signal.aborted) return;
+        recorder.current?.sample(sample);
+        const completed = collect(sample);
+        if (completed) setWindowStats({...completed, end: sample.time});
         setFeed(state => updateReviews(state, sample));
         setData(sample);
         setError("");
@@ -60,11 +69,13 @@ export function LocalMap() {
           <h1 className="text-2xl font-semibold mt-1">Laptop connections</h1>
           <p className="text-sm text-slate-400 mt-1">{running ? "Sampling every 3 seconds" : "Paused"}{data && ` · ${time} · ${data.total} TCP connections`}</p>
         </div>
-        <button className="rounded-lg px-4 py-2 border border-slate-600" onClick={() => setRunning(!running)}>{running ? "Pause" : "Resume"}</button>
+        <button className="rounded-lg px-4 py-2 border border-slate-600" onClick={() => { recorder.current?.stop(); setRunning(!running); }}>{running ? "Pause" : "Resume"}</button>
       </header>
+      <ActivityRecorder ref={recorder} running={running} />
       {running && <CloudSharing sample={data} />}
       {error && <p role="alert" className="text-amber-300">{error} {data && "Showing the last sample."}</p>}
       <p className="text-sm text-slate-300">Lines show peers that sent data to {data?.site.name ?? "this laptop"} during established connections. They do not indicate attacks. Locations are approximate.</p>
+      {data && <TrafficStats stats={windowStats} system={data.system} />}
       {data && <section aria-label="Local outbound analysis" className="rounded-xl border border-slate-800 p-4 space-y-2">
         <div className="flex flex-wrap gap-3 items-center text-sm">
           <h2 className="font-semibold">Outbound volume</h2>

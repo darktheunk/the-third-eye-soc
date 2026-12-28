@@ -89,3 +89,65 @@ backups can still qualify, and two devices sharing an account can contribute
 to the same sequence. A Redis reset or out-of-order processing may prevent
 correlation. Review the evidence before classifying an incident. The TCP
 rate check and the local per-socket review remain independent.
+
+### Additional statistics
+
+The **Account activity** panel summarizes the last active window. It
+counts distinct peer addresses and established sockets seen among the
+100 busiest connections per snapshot. New sockets per minute is the
+number first observed after the first sample, scaled by window duration.
+The mean time observed sums consecutive sightings per socket and divides
+by the number of distinct sockets. This is a lower bound on lifetime.
+Short connections can be missed. Changes in the 100 visible sockets can
+look like new connections. The panel flags this limit when it occurs.
+
+Peak and standard deviation use the combined incoming and outgoing segment
+rates of each sampling interval. Standard deviation is weighted by elapsed
+time. Intervals without a usable socket delta contribute zero. The account
+panel and the sharing control start separate windows, so their times can
+differ.
+
+**System network counters** shows changes between Linux kernel samples
+from /proc/net/snmp and, where available, /proc/net/snmp6. These cover the
+whole network namespace, including other users and loopback. TCP segments
+and UDP datagrams describe different protocol units. Failed attempts,
+active and passive opens, established resets, sent RSTs and retransmissions
+are kernel counters. Opens are not exact SYN counts. The collector does
+not inspect packets or infer ACK, FIN, or other unavailable flags.
+Missing data, counter resets and long gaps suppress this panel's values.
+
+The optional checkbox in the paired monitor is off by default. Enable it
+before starting sharing to include numeric socket and peer counts, observed
+duration, peak and standard deviation, sample count and a truncation flag.
+These fields are stored in network_flows.metadata.summary. No namespace
+counters or peer identifiers are included. The existing detection models
+do not use these additional fields. Deploy the backend and dashboard before
+enabling this checkbox. The original six-field upload remains supported.
+
+### Activity recorder
+
+Refresh the local monitor. Select one activity and click **Start recording**.
+Keep that activity consistent for a few minutes. Use **Mixed activity** if
+several tasks overlap. The recorder measures the account's visible sockets
+together, so closing unrelated apps can help. Record multiple sessions per
+activity on different days. Keep all windows from one session in the same
+partition during future evaluation.
+
+**Stop recording** or **Pause** ends capture. A session stops automatically
+after 120 completed windows. The unfinished window is dropped. A quiet
+window is retained when every sample interval has usable measurements.
+Click **Save locally** before reloading or closing the tab. This creates a
+JSONL file under data/raw/laptop-activity. **Download JSONL** saves a copy
+through the browser. To import a downloaded file, put it in the same local
+folder. Repeated window IDs are deduplicated and conflicting copies rejected.
+
+Run `.venv/bin/python -m data.prepare_laptop --activity` from the project
+root to create data/processed/laptop-activity/activities.csv. Both folders
+are ignored by Git. Treat activity recordings as private. Records include
+random session and window IDs, aggregate counters and an activity category.
+The CSV keeps session IDs for grouping only. Never use IDs as predictors.
+An activity label does not establish whether traffic was malicious.
+
+Recording runs independently of cloud sharing. Recording alone sends
+nothing to the cloud. Stop cloud sharing separately if you want an
+entirely local session. The recorder never sends activity labels to the SOC.
