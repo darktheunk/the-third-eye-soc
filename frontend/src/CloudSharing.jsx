@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { windowCollector } from "./laptopWindow";
 
-const dashboard = import.meta.env.VITE_DASHBOARD_ORIGIN || "https://cyber-threat-detection.vercel.app";
+const dashboard = import.meta.env.VITE_DASHBOARD_ORIGIN || "https://the-third-eye-soc.vercel.app";
 
 export function CloudSharing({ sample }) {
   const link = useRef(null);

@@ -36,7 +36,7 @@ Deploy the API and frontend, enable Redis intake, then restart the local
 collector with the command above. Open the signed-in dashboard as an admin
 or operator. Choose **Connect laptop**, then **Start sharing** in the new
 tab. Allow the popup and keep both tabs open. The default trusted origin
-is `https://cyber-threat-detection.vercel.app`. For another trusted deployment,
+is `https://the-third-eye-soc.vercel.app`. For another trusted deployment,
 set `VITE_DASHBOARD_ORIGIN` to its exact HTTPS origin (no trailing slash)
 in the shell before starting the collector. The standalone build ignores
 .env files. The normal **Open local monitor** link stays local.
