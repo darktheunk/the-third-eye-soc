@@ -1,3 +1,4 @@
+import { CloudSharing } from "./CloudSharing";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { WorldMapWidget } from "./components/dashboard/WorldMapWidget";
@@ -55,12 +56,13 @@ export function LocalMap() {
     <main className="max-w-6xl mx-auto p-3 sm:p-6 space-y-4">
       <header className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-cyan-300">The Third Eye · Local only</p>
+          <p className="text-xs uppercase tracking-widest text-cyan-300">The Third Eye · Local monitor</p>
           <h1 className="text-2xl font-semibold mt-1">Laptop connections</h1>
           <p className="text-sm text-slate-400 mt-1">{running ? "Sampling every 3 seconds" : "Paused"}{data && ` · ${time} · ${data.total} TCP connections`}</p>
         </div>
         <button className="rounded-lg px-4 py-2 border border-slate-600" onClick={() => setRunning(!running)}>{running ? "Pause" : "Resume"}</button>
       </header>
+      {running && <CloudSharing sample={data} />}
       {error && <p role="alert" className="text-amber-300">{error} {data && "Showing the last sample."}</p>}
       <p className="text-sm text-slate-300">Lines show peers that sent data to {data?.site.name ?? "this laptop"} during established connections. They do not indicate attacks. Locations are approximate.</p>
       {data && <section aria-label="Local outbound analysis" className="rounded-xl border border-slate-800 p-4 space-y-2">

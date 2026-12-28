@@ -1,4 +1,5 @@
 """Advisory screening of cumulative socket bytes, matching the byte-only CSV inputs."""
+MIN_SEGMENTS_PER_SECOND = 10000
 MIN_BYTES = 250_000
 MIN_RATIO = 10
 MIN_SCORE = 0.8
@@ -43,5 +44,19 @@ def review_rates(rows, previous, elapsed, bot):
             inputs.append(dict(duration=elapsed, total_packets=packets, total_bytes=received + sent))
     if inputs:
         for row, result in zip(eligible, bot.predict_batch(inputs), strict=True):
-            flagged = row["rate"] >= 10000 and result.malicious and result.confidence >= MIN_SCORE
+            flagged = row["rate"] >= MIN_SEGMENTS_PER_SECOND and result.malicious and result.confidence >= MIN_SCORE
             row["rate_review"] = "review" if flagged else "unflagged"
+
+
+def screen_laptop_predictions(flow, predictions):
+    """Apply the local review thresholds to model votes on aggregate windows."""
+    received, sent = flow.bytes_in, flow.bytes_out
+    supported = {
+        "ddos_bot": (flow.pkts_in + flow.pkts_out) >= MIN_SEGMENTS_PER_SECOND * flow.duration > 0,
+        "exfiltration_bot": received > 0 and sent + received >= MIN_BYTES and sent >= received * MIN_RATIO,
+    }
+    return {
+        name: {**vote, "malicious": bool(vote["malicious"] and vote["confidence"] >= MIN_SCORE
+                                         and supported.get(name))}
+        for name, vote in predictions.items()
+    }

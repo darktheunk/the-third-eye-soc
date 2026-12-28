@@ -29,3 +29,40 @@ The SOC dashboard's **Open local monitor** link opens the collector on this devi
 With a trusted local `ddos_bot.pkl` in the same model directory, the collector compares TCP segment and byte counters per socket across samples 1–12 seconds apart. Requests within two seconds share a sample. New sockets, missing or reset segment counters, and idle intervals are skipped. A review requires at least 10,000 combined segments per second and a positive classification with score ≥ 0.8. Segment counts approximate packets. TCP flags use model defaults. This experimental check can miss distributed traffic and flag ordinary large transfers. It cannot establish a DDoS attack.
 
 Amber indicates either check. The feed keeps the latest 25 review starts in tab memory. A continuous flag appears once. Clearing history leaves current flags active. Reloading resets the feed, and pausing stops polling in this tab.
+
+## Optional cloud sharing
+
+Deploy the API and frontend, enable Redis intake, then restart the local
+collector with the command above. Open the signed-in dashboard as an admin
+or operator. Choose **Connect laptop**, then **Start sharing** in the new
+tab. Allow the popup and keep both tabs open. The default trusted origin
+is `https://cyber-threat-detection.vercel.app`. For another trusted deployment,
+set `VITE_DASHBOARD_ORIGIN` to its exact HTTPS origin (no trailing slash)
+in the shell before starting the collector. The standalone build ignores
+.env files. The normal **Open local monitor** link stays local.
+
+Sharing starts off. The monitor sends totals over a private browser message
+channel. Only the signed-in dashboard submits to POST /api/flows/laptop.
+The token stays in the dashboard. Each active window contains a random ID,
+elapsed seconds, and incoming and outgoing byte and TCP segment deltas.
+Real peers, socket identifiers, ports and coordinates stay on the device.
+The cloud service still sees the dashboard's network address and account.
+The SQL records use 0.0.0.0 and port 0 as placeholders. Cloud alerts have
+no map coordinates. Only the local map shows peer trajectories.
+
+Samples with reset or missing counters are skipped. Gaps over 12 seconds
+restart a window. Background-tab throttling can delay or prevent submission.
+The server allows one submission per account per 30 seconds and rejects
+additional windows. A queue receipt confirms acceptance only. Stopping,
+pausing or closing a tab prevents new sharing. Already submitted records
+remain in the SOC. Network failures stop sharing and unsent windows are
+discarded. Use **Disconnect laptop** to end pairing.
+
+The two eligible models screen the aggregate using the thresholds above.
+TCP segment rate uses the full window. Brief activity may be missed, and
+alerts are advisory. Even normal activity creates a resolved record in
+SQL (up to 120 records per hour). Plan for database retention. In Redis
+mode dashboard counters increment once per committed prediction and
+screened positive result, starting from existing totals. AI service
+process counters remain independent. Keep Redis mode enabled on all
+instances to prevent legacy synchronization overwriting stored totals.

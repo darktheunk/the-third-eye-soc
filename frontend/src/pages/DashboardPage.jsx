@@ -1,3 +1,5 @@
+import { useOperatorAccess } from "../context/AuthContext";
+import { LaptopLink } from "../components/dashboard/LaptopLink";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./dashboard.css";
@@ -49,6 +51,7 @@ export const DashboardPage = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [toastMessage, setToastMessage] = useState(null);
   const [toastType, setToastType] = useState("success");
+  const operator = useOperatorAccess();
   const { stats, feed, open, trend, distribution, insight, isLoading, error, refresh, isRefreshing, available, lastSync, bots, hours, setHours } = useSocData();
 
   const showToast = (message, type = "success") => {
@@ -120,6 +123,7 @@ export const DashboardPage = () => {
         />
 
         <div className="mb-4 flex flex-wrap justify-end items-center gap-2 text-xs">
+          {operator && <LaptopLink />}
           <span>Requires the collector on this device</span>
           <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener noreferrer"
             className="rounded-lg border border-slate-400 px-3 py-2 font-semibold hover:underline">

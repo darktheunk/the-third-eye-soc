@@ -10,8 +10,8 @@ const iconFor = (attackType = "") => {
 export const toFeedItem = (alert) => ({
   id: alert.alert_id || alert.id,
   title: alert.title,
-  source: alert.source_ip,
-  destination: `${alert.target_ip}${alert.target_port != null ? `:${alert.target_port}` : ""}`,
+  source: alert.evidence?.source === "laptop_totals" ? "Laptop TCP" : alert.source_ip,
+  destination: alert.evidence?.source === "laptop_totals" ? "Peers hidden" : `${alert.target_ip}${alert.target_port != null ? `:${alert.target_port}` : ""}`,
   severity: titleCase(alert.severity),
   timestamp: new Date(alert.created_at).toLocaleString(),
   iconType: iconFor(alert.attack_type),

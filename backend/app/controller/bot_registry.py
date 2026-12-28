@@ -36,6 +36,8 @@ class BotRegistry:
         ]
 
     def eligible_bots(self, flow_data):
+        if (flow_data.get("extra_metadata") or {}).get("source") == "laptop_totals":
+            return ["ddos_bot", "exfiltration_bot"]
         return [name for name in self.active_bots
                 if name != "beaconing_bot" or timing_sample(flow_data) is not None]
 

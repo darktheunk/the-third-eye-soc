@@ -32,3 +32,21 @@ class NetworkFlowResponse(NetworkFlowBase):
 
     class Config:
         from_attributes = True
+
+
+class LaptopWindow(BaseModel):
+    """Only window totals can cross the laptop intake boundary."""
+    model_config = {"extra": "forbid", "strict": True}
+    window_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+    duration: float = Field(ge=30, le=60)
+    bytes_in: int = Field(ge=0, le=2**53 - 1)
+    bytes_out: int = Field(ge=0, le=2**53 - 1)
+    pkts_in: int = Field(ge=0, le=2**31 - 1)
+    pkts_out: int = Field(ge=0, le=2**31 - 1)
+
+    def as_flow(self):
+        return NetworkFlowCreate(
+            flow_id="laptop-" + self.window_id, src_ip="0.0.0.0", dst_ip="0.0.0.0",
+            src_port=0, dst_port=0, tcp_flags=None, extra_metadata={"source": "laptop_totals"},
+            **self.model_dump(exclude={"window_id"}),
+        )

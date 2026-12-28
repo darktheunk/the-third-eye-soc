@@ -14,9 +14,11 @@ from app.config import settings
 from app.controller.bot_registry import bot_registry
 from app.notifications.service import notification_service
 from app.controller.main_controller import evaluate_flow_fusion
-from app.db.models import NetworkFlow
+from app.db.models import NetworkFlow, BotMetric
+from app.services.bot_health import SPECIALIST_BOTS
 from app.db.session import SessionLocal
 from app.schemas.flow import NetworkFlowCreate
+from app.ingest.local_review import screen_laptop_predictions
 from app.streaming.redis_client import get_redis_client
 
 log = logging.getLogger(__name__)
@@ -30,6 +32,32 @@ def client():
 
 def enqueue(flow: NetworkFlowCreate):
     return client().xadd(settings.FLOW_STREAM, {"flow": flow.model_dump_json()})
+
+
+def enqueue_window(user_id, flow):
+    # One intake per account per 30 seconds, even across multiple browser tabs.
+    stream = settings.FLOW_STREAM
+    return client().eval("""
+        if redis.call('EXISTS', KEYS[2]) == 1 then return false end
+        local id = redis.call('XADD', KEYS[1], '*', 'flow', ARGV[1])
+        redis.call('SET', KEYS[2], id, 'EX', 30)
+        return id
+    """, 2, stream, f"{stream}:rate:{user_id}", flow.model_dump_json())
+
+
+def record_predictions(db, predictions):
+    # Atomic increments share the flow transaction and its unique flow_id.
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+    insert = sqlite_insert if db.get_bind().dialect.name == "sqlite" else pg_insert
+    for name in sorted(predictions):
+        detected = int(predictions[name]["malicious"])
+        stmt = insert(BotMetric).values(bot_name=name, display_name=SPECIALIST_BOTS[name],
+                                        predictions_count=1, threats_detected=detected)
+        db.execute(stmt.on_conflict_do_update(index_elements=["bot_name"], set_={
+            "predictions_count": BotMetric.predictions_count + 1,
+            "threats_detected": BotMetric.threats_detected + detected,
+        }))
 
 
 def ensure_group(cache):
@@ -102,7 +130,16 @@ def process_entry(cache, event_id, data):
                 "total_packets": flow.pkts_in + flow.pkts_out,
                 "total_bytes": flow.bytes_in + flow.bytes_out,
             })
+            laptop = (flow.extra_metadata or {}).get("source") == "laptop_totals"
+            if laptop:
+                predictions = screen_laptop_predictions(flow, predictions)
             alert = evaluate_flow_fusion(payload, predictions, db, notify=False)
+            if laptop:
+                if alert.status == "RESOLVED":
+                    alert.description = "No laptop review threshold was met in this window."
+                alert.evidence = {**alert.evidence, "source": "laptop_totals"}
+                alert.title = "Laptop TCP · " + alert.title
+            record_predictions(db, predictions)
             db.flush()
             if alert.status == "NEW":
                 db.expunge(alert)  # Keep loaded attributes available to the notification thread.

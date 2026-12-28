@@ -16,6 +16,21 @@ FLOW = dict(flow_id="sample", src_ip="192.0.2.1", dst_ip="198.51.100.2",
             src_port=80, dst_port=443, duration=1.26, pkts_in=81258, bytes_in=3943196)
 
 
+WINDOW = dict(window_id="b" * 32, bytes_in=70000, bytes_out=14000, pkts_in=100, pkts_out=20,
+              duration=30.3)
+
+
+def test_laptop_window_boundary(api, monkeypatch):
+    enqueue = Mock(return_value="1-0")
+    monkeypatch.setattr(pipeline, "enqueue_window", enqueue)
+    for invalid in [dict(peer="private"), dict(src_ip="192.0.2.1"), dict(duration=1),
+                    dict(pkts_in=0, pkts_out=0), dict(bytes_out=-1)]:
+        assert api.post("/api/flows/laptop", json={**WINDOW, **invalid}).status_code == 422
+    monkeypatch.setitem(app.dependency_overrides, current_user, lambda: {"id": "viewer"})
+    assert api.post("/api/flows/laptop", json=WINDOW).status_code == 403
+    enqueue.assert_not_called()
+
+
 @pytest.fixture
 def api(monkeypatch):
     monkeypatch.setattr(settings, "REDIS_FLOW_ENABLED", True)
@@ -99,6 +114,31 @@ def test_redis_sql_pipeline(api, monkeypatch, tmp_path):
         alerts = api.get("/api/alerts").json()
         assert sorted(a["status"] for a in alerts) == ["NEW", "RESOLVED"]
         assert next(a for a in alerts if a["status"] == "NEW")["attack_type"] == "DDoS"
+        from app.services import bot_health
+        from app.db.models import BotMetric
+        with sessions() as db:
+            assert sum(m.predictions_count for m in db.query(BotMetric)) == 10
+        with TestClient(ai_service.app) as ai:
+            monkeypatch.setattr("requests.post", lambda url, json, timeout: ai.post(urlsplit(url).path, json=json))
+            assert api.post("/api/flows/laptop", json=WINDOW).status_code == 202
+            assert api.post("/api/flows/laptop", json=WINDOW).status_code == 429
+            pipeline.consume(cache, "second", "0-0")
+            cache.delete(stream + ":rate:test")
+            assert api.post("/api/flows/laptop", json=WINDOW).status_code == 202
+            pipeline.consume(cache, "second", "0-0")
+        laptop = api.get("/api/flows/laptop-" + WINDOW["window_id"]).json()
+        assert laptop["src_ip"] == laptop["dst_ip"] == "0.0.0.0"
+        assert laptop["src_port"] == laptop["dst_port"] == 0
+        alert = next(a for a in api.get("/api/alerts").json() if a["title"].startswith("Laptop TCP"))
+        assert set(alert["bot_scores"]) == {"ddos_bot", "exfiltration_bot"}
+        monkeypatch.setattr(bot_health, "SessionLocal", sessions)
+        monkeypatch.setattr(bot_health, "_fetch_remote_bots", lambda: (True, {
+            name: dict(predictions_count=0, threats_detected=0) for name in bot_health.SPECIALIST_BOTS
+        }, 1))
+        bot_health.refresh_bot_metrics()
+        with sessions() as db:
+            assert sum(m.predictions_count for m in db.query(BotMetric)) == 12
+            assert db.query(BotMetric).filter_by(bot_name="ddos_bot").one().threats_detected >= 1
         bad = cache.xadd(stream, {"flow": "invalid"})
         pipeline.consume(cache, "first", "0-0")
         cache.xclaim(stream, pipeline.GROUP, "first", 0, [bad], idle=61000,
@@ -107,7 +147,7 @@ def test_redis_sql_pipeline(api, monkeypatch, tmp_path):
         assert cache.xrange(stream + ":failed")[0][1]["event_id"] == bad
         assert cache.xpending(stream, pipeline.GROUP)["pending"] == 0
     finally:
-        cache.delete(stream, stream + ":failed")
+        cache.delete(stream, stream + ":failed", stream + ":rate:test")
         cache.close()
         engine.dispose()
 
@@ -142,3 +182,15 @@ def test_failed_commit_neither_notifies_nor_acknowledges(monkeypatch):
             assert db.query(NetworkFlow).count() == db.query(ThreatAlert).count() == 0
     finally:
         engine.dispose()
+
+
+def test_aggregate_thresholds():
+    from app.ingest.local_review import screen_laptop_predictions
+    from app.schemas.flow import LaptopWindow
+
+    votes = {name: dict(malicious=True, confidence=0.9) for name in ("ddos_bot", "exfiltration_bot")}
+    quiet = LaptopWindow(**WINDOW).as_flow()
+    assert all(not v["malicious"] for v in screen_laptop_predictions(quiet, votes).values())
+    busy = quiet.model_copy(update={"pkts_in": 400000, "bytes_out": 900000})
+    assert all(v["malicious"] for v in screen_laptop_predictions(busy, votes).values())
+    assert not screen_laptop_predictions(busy.model_copy(update={"bytes_in": 0}), votes)["exfiltration_bot"]["malicious"]

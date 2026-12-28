@@ -8,7 +8,8 @@ from app.config import settings
 from app.streaming import flow_pipeline
 from app.db.session import get_db
 from app.db.models import NetworkFlow
-from app.schemas.flow import NetworkFlowCreate, NetworkFlowResponse
+from app.api.auth import current_user
+from app.schemas.flow import LaptopWindow, NetworkFlowCreate, NetworkFlowResponse
 
 router = APIRouter()
 
@@ -45,3 +46,19 @@ def create_flow(flow: NetworkFlowCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(db_flow)
     return db_flow
+
+
+@router.post("/flows/laptop", status_code=202)
+def queue_laptop_window(window: LaptopWindow, user: dict = Depends(current_user)):
+    if not settings.REDIS_FLOW_ENABLED:
+        raise HTTPException(503, "Redis intake disabled")
+    if not (window.pkts_in + window.pkts_out):
+        raise HTTPException(422, "No TCP activity")
+    flow = window.as_flow()
+    try:
+        event_id = flow_pipeline.enqueue_window(user["id"], flow)
+    except (RedisError, ValueError):
+        raise HTTPException(503, "Flow queue unavailable") from None
+    if not event_id:
+        raise HTTPException(429, "Wait before submitting another window")
+    return {"flow_id": flow.flow_id, "event_id": event_id}
