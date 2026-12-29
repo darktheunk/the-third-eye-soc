@@ -1,4 +1,6 @@
-# 🏗️ System Architecture & Runtime Specifications
+# Proposed system architecture
+
+> This design includes planned capture, windowing and ledger automation. See the [current data flow](../README.md#current-data-flow) for the running services and limitations.
 
 The **AI-Powered Cyber Threat Detection System** is an enterprise-grade intrusion detection and threat response architecture designed to process high-throughput network flows, perform multi-vector machine learning inference across 6 specialist bots, aggregate temporal risk signals via sliding windows, execute weighted score fusion, commit immutable cryptographic alert receipts to an EVM blockchain, and stream alerts to an interactive SOC dashboard in real time.
 
